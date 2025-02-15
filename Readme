@@ -1,0 +1,9 @@
+Settings:
+    Language: Java
+    Build system: Gradle
+    JDK: corretto-17.0.14
+    Gradle DSL: Kotlin
+    Gradle distribution: Wrapper
+    Gradle version: 8.4
+
+Plugins:
