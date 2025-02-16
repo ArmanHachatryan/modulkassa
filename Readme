@@ -7,3 +7,6 @@ Settings:
     Gradle version: 8.4
 
 Plugins:
+Junit5
+Hibernate
+Selenide
