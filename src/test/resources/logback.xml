@@ -1,0 +1,29 @@
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="COLORED_CONSOLE_LOGS" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%cyan(%d{yyyy-MM-dd HH:mm:ss}) %magenta(%-5level) %cyan([%logger{36}.%M]) - %magenta(%msg%n)</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="ui" level="INFO" additivity="false">
+        <appender-ref ref="COLORED_CONSOLE_LOGS"/>
+    </logger>
+
+    <logger name="api" level="INFO" additivity="false">
+        <appender-ref ref="COLORED_CONSOLE_LOGS"/>
+    </logger>
+
+    <logger name="ru.modulkassa" level="INFO" additivity="false">
+        <appender-ref ref="COLORED_CONSOLE_LOGS"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
