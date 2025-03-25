@@ -1,0 +1,100 @@
+package ru.modulkassa.util;
+
+import net.datafaker.Faker;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.regex.Pattern;
+
+public class FakerUtil {
+
+    private static final Faker faker_en = new Faker(new Locale("en"));
+    private static final Faker faker_ru = new Faker(new Locale("ru"));
+    private static final String SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+    public static String generateRandomPassword() {
+        StringBuilder password = new StringBuilder();
+        List<String> stringList = new ArrayList<>();
+
+        Collections.addAll(
+                stringList,
+                faker_en.regexify("[a-z]"),
+                faker_en.regexify("[A-Z]"),
+                faker_en.regexify("[0-9]"),
+                String.valueOf(SPECIAL_CHARS.charAt(faker_en.random().nextInt(SPECIAL_CHARS.length()))),
+                faker_en.regexify("[a-zA-Z0-9" + Pattern.quote(SPECIAL_CHARS) + "]{4,10}")
+        );
+        Collections.shuffle(stringList);
+        stringList.forEach(password::append);
+        return password.toString();
+    }
+
+    public static String generateRandomEmail() {
+        return faker_en.internet().emailAddress();
+    }
+
+    public static String generateRandomPhoneNumber() {
+        String prefix = faker_en.bool().bool() ? "+7" : "8";
+        String number = faker_en.number().digits(10);
+        return prefix + number;
+    }
+
+    public static String generateRandomUserFullName() {
+        return faker_ru.name().fullName();
+    }
+
+    public static String generateRandomCompanyName() {
+        return faker_en.company().name();
+    }
+
+    public static boolean generateRandomBoolean() {
+        return faker_en.bool().bool();
+    }
+
+    public static <T extends Enum<?>> T generateRandomEnumValue(Class<T> enumClass) {
+        List<T> values = List.of(enumClass.getEnumConstants());
+        return values.get(faker_en.random().nextInt(values.size()));
+    }
+
+    // Генерация ИНН Юр. лица
+    public static String generateRandomLegalInn() {
+        int[] weights = {2, 4, 10, 3, 5, 9, 4, 6, 8};
+        String base = faker_ru.number().digits(9);
+        int controlDigit = calculateControlDigit(base, weights);
+        return base + controlDigit;
+    }
+
+    // Подсчет контрольной цифры для ИНН
+    private static int calculateControlDigit(String base, int[] weights) {
+        int sum = 0;
+        for (int i = 0; i < weights.length; i++) {
+            sum += (base.charAt(i) - '0') * weights[i];
+        }
+        return (sum % 11) % 10;
+    }
+
+    public static String generateRandomUUID() {
+        return UUID.randomUUID().toString();
+    }
+
+    public static String generateRandomAddress() {
+        String region = generateRandomAddressState();
+        String city = faker_ru.address().city();
+        String street = faker_ru.address().streetName();
+        String buildingNumber = faker_ru.address().buildingNumber();
+
+        return String.format("%s, г %s, ул %s, д %s", region, city, street, buildingNumber);
+    }
+
+    public static String generateRandomAddressState() {
+        return faker_ru.address().state();
+    }
+
+    public static int generateRandomPosLinkToken() {
+        return faker_en.number().numberBetween(1_000_000, 10_000_000);
+    }
+
+    public static String generateCurrentIsoTimestamp() {
+        return Instant.now().toString();
+    }
+}
