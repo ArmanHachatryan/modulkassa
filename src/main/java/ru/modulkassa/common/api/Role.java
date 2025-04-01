@@ -6,6 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Role {
+
     SOFT_CHECK_EDITOR("SOFT_CHECK_EDITOR"),
     LIGHT_START_MANAGER("LIGHT_START_MANAGER"),
     ROLE_ACQUIRING_INTEGRATION("ROLE_ACQUIRING_INTEGRATION"),
@@ -19,6 +20,7 @@ public enum Role {
     ADMIN("ADMIN"),
     SYSADMIN("SYSADMIN"),
     APIUSER("APIUSER"),
+    POSUSER("POSUSER"),
     ADMIN_AS_CLIENT("ADMIN_AS_CLIENT");
 
     private final String name;

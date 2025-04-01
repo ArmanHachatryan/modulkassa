@@ -3,6 +3,7 @@ package ru.modulkassa.util;
 import net.datafaker.Faker;
 
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -10,7 +11,7 @@ public class FakerUtil {
 
     private static final Faker faker_en = new Faker(new Locale("en"));
     private static final Faker faker_ru = new Faker(new Locale("ru"));
-    private static final String SPECIAL_CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+    private static final String SPECIAL_CHARS = "!@#$%^&*";
 
     public static String generateRandomPassword() {
         StringBuilder password = new StringBuilder();
@@ -90,11 +91,31 @@ public class FakerUtil {
         return faker_ru.address().state();
     }
 
-    public static int generateRandomPosLinkToken() {
-        return faker_en.number().numberBetween(1_000_000, 10_000_000);
+    public static Integer generateRandomPosLinkToken() {
+        return Integer.parseInt(faker_ru.regexify("[1-9]{8,8}"));
     }
 
     public static String generateCurrentIsoTimestamp() {
-        return Instant.now().toString();
+        return DateTimeFormatter.ISO_INSTANT.format(Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
+    }
+
+    public static String generateRandomBarcode() {
+        return faker_en.number().digits(10);
+    }
+
+    public static String generateRandomDocumentNum() {
+        return faker_en.regexify("[1-9]{1,16}");
+    }
+
+    public static String generateRandomItemName() {
+        return faker_ru.commerce().productName();
+    }
+
+    public static Double generateRandomPrice() {
+        return Double.parseDouble(faker_ru.commerce().price().replace(',', '.'));
+    }
+
+    public static Double generateRandomQuantity() {
+        return (double)faker_ru.random().nextInt(1, 11);
     }
 }
