@@ -6,7 +6,7 @@ import ru.modulkassa.dto.InventPosition;
 import ru.modulkassa.dto.MoneyPosition;
 import ru.modulkassa.dto.request.*;
 import ru.modulkassa.dto.request.KKMInfo;
-import ru.modulkassa.dto.request.Tariff;
+import ru.modulkassa.dto.request.TariffInfo;
 
 import java.util.ArrayList;
 
@@ -39,8 +39,8 @@ public class DTOGeneratorUtil {
                 .build();
     }
 
-    public static Tariff getTariffDTO(ru.modulkassa.common.api.Tariff tariff) {
-        return Tariff.builder()
+    public static TariffInfo getTariffDTO(ru.modulkassa.common.api.Tariff tariff) {
+        return TariffInfo.builder()
                 .name(tariff.getName())
                 .build();
     }

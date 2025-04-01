@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class Tariff {
+public class TariffInfo {
 
     private String name;
 }

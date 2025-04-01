@@ -33,7 +33,7 @@ public class ApiClientService {
                 .extract().response();
     }
 
-    public static Response changeUserTariff(Tariff tariff, User user,
+    public static Response changeUserTariff(TariffInfo tariff, User user,
                                             User admin, HttpStatus status) {
         return given()
                 .auth().basic(admin.getEmail(), admin.getPassword())
