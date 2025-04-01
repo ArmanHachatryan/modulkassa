@@ -12,7 +12,7 @@ abstract public class BasePage {
             private final static String ul = "//div[@class='header__primary']//span[text()='%s']";
     }
 
-    private final SelenideElement addRetailPointButton = $x("//button[text()='Добавитьe точку продаж']");
+    private final SelenideElement addRetailPointButton = $x("//button[text()='Добавить точку продаж']");
 
     public RetailPointPage clickAddRetailPointButton() {
         addRetailPointButton.click();

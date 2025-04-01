@@ -6,8 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum RetailPointType {
-    BLANK("BLANK"),
-    DEMO("DEMO");
 
-    private final String name;
+    BLANK,
+    DEMO
 }

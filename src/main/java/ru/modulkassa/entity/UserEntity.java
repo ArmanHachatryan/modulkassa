@@ -10,6 +10,7 @@ import java.util.List;
 @Data
 @Entity("user")
 public class UserEntity {
+
     @Id
     private String id;
     private String userFullName;

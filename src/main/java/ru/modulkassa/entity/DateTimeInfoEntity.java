@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity("user")
 public class DateTimeInfoEntity {
+
     private LocalDateTime utcDateTime;
     private LocalDateTime localDateTime;
     private String timezone;

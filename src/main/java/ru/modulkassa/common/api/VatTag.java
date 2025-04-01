@@ -6,6 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum VatTag {
+
     TAG_1102(1102),
     TAG_1103(1103),
     TAG_1104(1104),
