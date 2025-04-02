@@ -19,6 +19,7 @@ dependencies {
     testImplementation("io.qameta.allure:allure-junit5:2.24.0")
     testImplementation("io.qameta.allure:allure-rest-assured:2.24.0")
     testImplementation("io.qameta.allure:allure-java-commons:2.24.0")
+    testImplementation("org.assertj:assertj-core:3.27.3")
 
     implementation("com.codeborne:selenide:7.0.4")
     implementation("io.rest-assured:json-path:5.5.0")

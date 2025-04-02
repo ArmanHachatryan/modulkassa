@@ -23,4 +23,8 @@ public class IShopDocument {
     private CorrectionInfo correctionInfo;
     private ArrayList<InventPosition> inventPositions;
     private ArrayList<MoneyPosition> moneyPositions;
+
+    public Double getResultSum() {
+        return moneyPositions.stream().mapToDouble(MoneyPosition::getSum).sum();
+    }
 }

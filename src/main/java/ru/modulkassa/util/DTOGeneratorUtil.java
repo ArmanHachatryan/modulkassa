@@ -5,8 +5,6 @@ import ru.modulkassa.dto.CorrectionInfo;
 import ru.modulkassa.dto.InventPosition;
 import ru.modulkassa.dto.MoneyPosition;
 import ru.modulkassa.dto.request.*;
-import ru.modulkassa.dto.request.KKMInfo;
-import ru.modulkassa.dto.request.TariffInfo;
 
 import java.util.ArrayList;
 
@@ -79,21 +77,37 @@ public class DTOGeneratorUtil {
                 .build();
     }
 
-    public static IShopDocument getRandomCheckDTO() {
-        String docType = FakerUtil.generateRandomEnumValue(CheckDocType.class).name();
-        String taxMode = FakerUtil.generateRandomEnumValue(TaxMode.class).name();
+    public static ArrayList<InventPosition> getRandomInventPositionList() {
+        ArrayList<InventPosition> inventPositionArrayList = new ArrayList<>();
+        for (int i = 0; i < FakerUtil.generateRandomQuantity(); i++) {
+            inventPositionArrayList.add(getRandomInventPosition());
+        }
+        return inventPositionArrayList;
+    }
 
-        ArrayList<InventPosition> inventPositions = new ArrayList<>();
-        InventPosition inventPosition = getRandomInventPosition();
-        inventPositions.add(inventPosition);
-        Double sum = Math.round(inventPosition.getPrice() * inventPosition.getQuantity() * 100.0 ) / 100.0;
+    private static ArrayList<MoneyPosition> getRandomMoneyPositionArrayList(ArrayList<InventPosition> inventPositionArray) {
+        ArrayList<MoneyPosition> moneyPositionArrayList = new ArrayList<>();
+        Double sum = 0.0;
+        for (var inventPosition : inventPositionArray) {
+            sum += inventPosition.getPrice() * inventPosition.getQuantity();
+        }
+        sum = HelperUtil.round(sum, 2);
 
-        ArrayList<MoneyPosition> moneyPositions = new ArrayList<>();
         MoneyPosition moneyPosition = MoneyPosition.builder()
                 .sum(sum)
                 .paymentType(FakerUtil.generateRandomEnumValue(PaymentType.class).name())
                 .build();
-        moneyPositions.add(moneyPosition);
+
+        moneyPositionArrayList.add(moneyPosition);
+        return moneyPositionArrayList;
+    }
+
+    public static IShopDocument getRandomCheckDTO() {
+        String docType = FakerUtil.generateRandomEnumValue(CheckDocType.class).name();
+        String taxMode = FakerUtil.generateRandomEnumValue(TaxMode.class).name();
+
+        ArrayList<InventPosition> inventPositionsArray = getRandomInventPositionList();
+        ArrayList<MoneyPosition> moneyPositionArrayList = getRandomMoneyPositionArrayList(inventPositionsArray);
 
         return IShopDocument.builder()
                 .id(FakerUtil.generateRandomUUID())
@@ -104,8 +118,8 @@ public class DTOGeneratorUtil {
                 .printReceipt(FakerUtil.generateRandomBoolean())
                 .cashierName(FakerUtil.generateRandomUserFullName())
                 .taxMode(taxMode)
-                .inventPositions(inventPositions)
-                .moneyPositions(moneyPositions)
+                .inventPositions(inventPositionsArray)
+                .moneyPositions(moneyPositionArrayList)
                 .build();
     }
 

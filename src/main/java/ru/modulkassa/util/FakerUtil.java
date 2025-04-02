@@ -119,3 +119,4 @@ public class FakerUtil {
         return (double)faker_ru.random().nextInt(1, 11);
     }
 }
+
