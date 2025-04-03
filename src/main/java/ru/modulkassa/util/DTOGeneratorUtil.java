@@ -87,7 +87,7 @@ public class DTOGeneratorUtil {
 
     private static ArrayList<MoneyPosition> getRandomMoneyPositionArrayList(ArrayList<InventPosition> inventPositionArray) {
         ArrayList<MoneyPosition> moneyPositionArrayList = new ArrayList<>();
-        Double sum = 0.0;
+        double sum = 0.0;
         for (var inventPosition : inventPositionArray) {
             sum += inventPosition.getPrice() * inventPosition.getQuantity();
         }

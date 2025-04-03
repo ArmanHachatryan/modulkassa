@@ -1,2 +1,2 @@
-rootProject.name = "ui-mk-autotests"
+rootProject.name = "mk-autotests"
 

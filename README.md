@@ -1,4 +1,4 @@
-# UI-Modullkassa-tests
+# Modullkassa-autotests
 ***
 ###### Settings:
 
