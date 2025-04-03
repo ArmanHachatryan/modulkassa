@@ -14,7 +14,7 @@ public class Status {
     private String status;
     private String fnState;
     private FiscalInfo fiscalInfo;
-    private String failureInfo;
+    private FailureInfo failureInfo;
     private String message;
     private String timeStatusChanged;
 }
