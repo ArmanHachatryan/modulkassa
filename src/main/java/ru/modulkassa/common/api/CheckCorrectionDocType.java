@@ -7,8 +7,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum CheckCorrectionDocType {
 
-    SALE_CORRECTION,
-    SALE_RETURN_CORRECTION,
-    BUY_CORRECTION,
-    BUY_RETURN_CORRECTION
+    SALE_CORRECTION("SALE"),
+    SALE_RETURN_CORRECTION("?"),
+    BUY_CORRECTION("PURCHASE"),
+    BUY_RETURN_CORRECTION("?");
+
+    private final String fiscalName;
 }

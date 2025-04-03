@@ -7,8 +7,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum CheckDocType {
 
-    SALE,
-    RETURN,
-    BUY,
-    BUY_RETURN;
+    SALE("SALE"),
+    RETURN("RETURN"),
+    BUY("PURCHASE"),
+    BUY_RETURN("RETURN_PURCHASE");
+
+    private final String fiscalName;
 }

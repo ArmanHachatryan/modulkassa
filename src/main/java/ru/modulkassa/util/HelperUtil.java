@@ -4,6 +4,7 @@ import ru.modulkassa.dto.InventPosition;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.Comparator;
 
 public class HelperUtil {
@@ -21,5 +22,10 @@ public class HelperUtil {
         return new BigDecimal(value)
                 .setScale(places, RoundingMode.HALF_UP)
                 .doubleValue();
+    }
+
+    public static String deleteSecondsFromDate(String date) {
+        return Instant.parse(date).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+                .toString();
     }
 }
