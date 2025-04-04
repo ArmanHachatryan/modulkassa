@@ -18,12 +18,12 @@ import ru.modulkassa.util.HelperUtil;
 
 import static ru.modulkassa.common.api.HttpStatus.SUCCESS;
 
-public class IShopDocumentTest extends UserAdminBaseAPITest {
+public class IShopDocumentFn2_0Test extends UserAdminBaseAPITest {
 
     protected RetailPoint retailPoint;
     protected String slotId;
     protected AssociationInfo association;
-    protected KKM kkm = KKM.BFR_1_05;
+    protected KKM kkm = KKM.BFR_2_0;
 
     @Override
     @BeforeEach
@@ -34,7 +34,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 
-    private static void iShopBaseAsserts(IShopDocumentFullInfo actual, IShopDocument expected) {
+    private static void iShopDocumentBaseAsserts(IShopDocumentFullInfo actual, IShopDocument expected) {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(actual.getCreationDateTime()).isEqualTo(expected.getCheckoutDateTime());
             softly.assertThat(actual.getDocType()).isEqualTo(expected.getDocType());
@@ -77,13 +77,11 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
             softly.assertThat(HelperUtil.deleteSecondsFromDate(actualFiscalInfo.getDate()))
                     .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
         });
-        iShopBaseAsserts(actual, expected);
+        iShopDocumentBaseAsserts(actual, expected);
     }
 
     @ParameterizedTest
-    @EnumSource(value = CheckCorrectionDocType.class,
-                names = {"SALE_RETURN_CORRECTION", "BUY_RETURN_CORRECTION"},
-                mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(CheckCorrectionDocType.class)
     public void successFiscalIShopCheckCorrectionV2DocTest(CheckCorrectionDocType docType) {
         IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
@@ -109,28 +107,6 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
             softly.assertThat(HelperUtil.deleteSecondsFromDate(actualFiscalInfo.getDate()))
                     .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
         });
-        iShopBaseAsserts(actual, expected);
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = CheckCorrectionDocType.class,
-            names = {"SALE_CORRECTION", "BUY_CORRECTION"},
-            mode = EnumSource.Mode.EXCLUDE)
-    public void unSupportedCheckCorrectionTypeTest(CheckCorrectionDocType docType) {
-        IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
-        ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
-
-        IShopDocumentFullInfo actual = ApiHelperUtil
-                .getFirstIShopDocument(user, retailPoint, State.FAILED);
-
-        Assertions.assertThat(State.FAILED.name()).isEqualTo(actual.getStatus().getStatus());
-
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(actual.getStatus().getFailureInfo().getType()).isEqualTo(TextMessage.FN_GENERIC_FAILURE);
-            softly.assertThat(actual.getStatus().getFailureInfo().getMessage()).isEqualTo(TextMessage.UNSUPPORTED);
-            softly.assertThat(actual.getStatus().getMessage()).isEqualTo(TextMessage.UNSUPPORTED);
-            softly.assertThat(actual.getStatus().getFiscalInfo()).isNull();
-        });
-        iShopBaseAsserts(actual, expected);
+        iShopDocumentBaseAsserts(actual, expected);
     }
 }
