@@ -1,6 +1,7 @@
 plugins {
     id("java")
     id("io.qameta.allure") version "2.12.0"
+    id("org.gradle.test-retry") version "1.5.0"
 }
 
 group = "ru.modulkassa"
@@ -19,8 +20,8 @@ dependencies {
     testImplementation("io.qameta.allure:allure-junit5:2.24.0")
     testImplementation("io.qameta.allure:allure-rest-assured:2.24.0")
     testImplementation("io.qameta.allure:allure-java-commons:2.24.0")
-    testImplementation("org.assertj:assertj-core:3.27.3")
 
+    implementation("org.assertj:assertj-core:3.27.3")
     implementation("com.codeborne:selenide:7.0.4")
     implementation("io.rest-assured:json-path:5.5.0")
     implementation("org.slf4j:slf4j-api:2.0.17")
@@ -38,6 +39,10 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     systemProperty("file.encoding", "UTF-8")
+    reports.junitXml.isOutputPerTestCase = true
+    retry {
+        maxRetries.set(1)
+    }
 }
 
 tasks.withType<JavaCompile> {

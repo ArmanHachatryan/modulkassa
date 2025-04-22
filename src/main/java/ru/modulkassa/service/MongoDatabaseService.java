@@ -4,11 +4,11 @@ import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
 import org.bson.Document;
-import ru.modulkassa.common.api.Role;
+import ru.modulkassa.common.constants.Role;
 import ru.modulkassa.entity.UserEntity;
 
-import static ru.modulkassa.common.Constants.DATABASE_NAME;
-import static ru.modulkassa.common.Constants.MONGODB_CONNECTION_URL;
+import static ru.modulkassa.common.Environment.DATABASE_NAME;
+import static ru.modulkassa.common.Environment.MONGODB_CONNECTION_URL;
 
 public class MongoDatabaseService {
     private final static Datastore datastore = Morphia

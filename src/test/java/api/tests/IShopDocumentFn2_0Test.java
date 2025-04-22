@@ -1,22 +1,24 @@
 package api.tests;
 
 import api.base.UserAdminBaseAPITest;
+import io.qameta.allure.Description;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import ru.modulkassa.common.api.*;
+import ru.modulkassa.common.constants.*;
 import ru.modulkassa.dto.request.IShopDocument;
 import ru.modulkassa.dto.request.RetailPoint;
 import ru.modulkassa.dto.response.AssociationInfo;
-import ru.modulkassa.dto.response.FiscalInfo;
 import ru.modulkassa.dto.response.IShopDocumentFullInfo;
 import ru.modulkassa.service.ApiClientService;
 import ru.modulkassa.util.ApiHelperUtil;
-import ru.modulkassa.util.HelperUtil;
+import ru.modulkassa.util.AssertUtil;
+import ru.modulkassa.util.DTOGeneratorUtil;
 
-import static ru.modulkassa.common.api.HttpStatus.SUCCESS;
+import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 
 public class IShopDocumentFn2_0Test extends UserAdminBaseAPITest {
 
@@ -29,84 +31,57 @@ public class IShopDocumentFn2_0Test extends UserAdminBaseAPITest {
     @BeforeEach
     public void setUp() {
         super.setUp();
-        retailPoint = ApiHelperUtil.createRetailPointDEMOWithFiscalServiceEnabled(user);
+        retailPoint = ApiHelperUtil.createRetailPointDEMOFiscalServiceEnabled(user);
         slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 
-    private static void iShopDocumentBaseAsserts(IShopDocumentFullInfo actual, IShopDocument expected) {
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(actual.getCreationDateTime()).isEqualTo(expected.getCheckoutDateTime());
-            softly.assertThat(actual.getDocType()).isEqualTo(expected.getDocType());
-            softly.assertThat(actual.getDocNum()).isEqualTo(expected.getDocNum());
-            softly.assertThat(actual.getRemoteId()).isEqualTo(expected.getId());
-            softly.assertThat(actual.getDocSum()).isEqualTo(expected.getResultSum());
-            softly.assertThat(actual.getTaxMode()).isEqualTo(expected.getTaxMode());
-
-            softly.assertThat(actual.getPositions())
-                    .usingElementComparator(HelperUtil.COMPARATOR)
-                    .isEqualTo(expected.getInventPositions());
-        });
-    }
-
     @ParameterizedTest
+    @Description("Создание и фискализация чеков Интернет-магазина. БФР с мгм 1.2")
     @EnumSource(CheckDocType.class)
     public void successFiscalIShopCheckV2DocTest(CheckDocType docType) {
         IShopDocument expected = ApiHelperUtil.sendCheckEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
-
         IShopDocumentFullInfo actual = ApiHelperUtil
-                .getFirstIShopDocument(user, retailPoint, State.COMPLETED);
+                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);
 
-        Assertions.assertThat(State.COMPLETED.name()).isEqualTo(actual.getStatus().getStatus());
-
-        SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(actual.getStatus().getFiscalInfo().getCheckType()).isEqualTo(docType.getFiscalName());
-            softly.assertThat(actual.getStatus().getMessage()).isEqualTo(TextMessage.COMPLETED_WITH_NO_CALLBACK);
-            softly.assertThat(HelperUtil.deleteSecondsFromDate(actual.getStatus().getTimeStatusChanged()))
-                    .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
-
-            FiscalInfo actualFiscalInfo = actual.getStatus().getFiscalInfo();
-            softly.assertThat(actualFiscalInfo.getKktNumber()).isEqualTo(kkm.getSerialNo());
-            softly.assertThat(actualFiscalInfo.getFnNumber()).isEqualTo(kkm.getFn());
-            softly.assertThat(actualFiscalInfo.getSum()).isEqualTo(expected.getResultSum());
-            softly.assertThat(actualFiscalInfo.getFnDocNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getShiftNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getCheckNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getFnDocNumber()).isNotNull();
-            softly.assertThat(HelperUtil.deleteSecondsFromDate(actualFiscalInfo.getDate()))
-                    .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
-        });
-        iShopDocumentBaseAsserts(actual, expected);
+        Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
+        AssertUtil.iShopDocumentRootAsserts(actual, expected);
+        AssertUtil.iShopDocumentPositionsAsserts(actual, expected);
+        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
+        AssertUtil.iShopDocumentStatusAsserts(actual, expected);
     }
 
     @ParameterizedTest
+    @Description("Создание и фискализация чеков коррекций. БФР с мгм 1.2")
     @EnumSource(CheckCorrectionDocType.class)
     public void successFiscalIShopCheckCorrectionV2DocTest(CheckCorrectionDocType docType) {
         IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
-
         IShopDocumentFullInfo actual = ApiHelperUtil
-                .getFirstIShopDocument(user, retailPoint, State.COMPLETED);
+                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);
 
-        Assertions.assertThat(State.COMPLETED.name()).isEqualTo(actual.getStatus().getStatus());
+        Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
+        AssertUtil.iShopDocumentRootAsserts(actual, expected);
+        AssertUtil.iShopDocumentPositionsAsserts(actual, expected);
+        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
+        AssertUtil.iShopDocumentStatusAsserts(actual, expected);
+    }
+
+    @Test
+    @Description("Успешное создание чека коррекци, если в теле correctionInfo documentNum:null и reason:'INDEPENDENT'")
+    public void checkCorrectionDocNumIsNullReasonINDEPENDENTTest() {
+        IShopDocument expected = DTOGeneratorUtil.getRandomCheckCorrectionDTO();
+        expected.getCorrectionInfo().setDocumentNum(null);
+        expected.getCorrectionInfo().setReason(Reason.INDEPENDENT.name());
+        ApiClientService.sendDocumentEPV2Doc(association, expected, SUCCESS);
+        ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
+        IShopDocumentFullInfo actual = ApiHelperUtil
+                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);
+
         SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(actual.getStatus().getFiscalInfo().getCheckType()).isEqualTo(docType.getFiscalName());
-            softly.assertThat(actual.getStatus().getMessage()).isEqualTo(TextMessage.COMPLETED_WITH_NO_CALLBACK);
-            softly.assertThat(HelperUtil.deleteSecondsFromDate(actual.getStatus().getTimeStatusChanged()))
-                    .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
-
-            FiscalInfo actualFiscalInfo = actual.getStatus().getFiscalInfo();
-            softly.assertThat(actualFiscalInfo.getKktNumber()).isEqualTo(kkm.getSerialNo());
-            softly.assertThat(actualFiscalInfo.getFnNumber()).isEqualTo(kkm.getFn());
-            softly.assertThat(actualFiscalInfo.getSum()).isEqualTo(expected.getResultSum());
-            softly.assertThat(actualFiscalInfo.getFnDocNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getShiftNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getCheckNumber()).isNotNull();
-            softly.assertThat(actualFiscalInfo.getFnDocNumber()).isNotNull();
-            softly.assertThat(HelperUtil.deleteSecondsFromDate(actualFiscalInfo.getDate()))
-                    .isEqualTo(HelperUtil.deleteSecondsFromDate(expected.getCheckoutDateTime()));
+            softly.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
+            softly.assertThat(actual.getCorrectionInfoDTO()).isEqualTo(expected.getCorrectionInfo());
         });
-        iShopDocumentBaseAsserts(actual, expected);
     }
 }

@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class HelperUtil {
     public static final Comparator<InventPosition> COMPARATOR = Comparator
@@ -24,8 +26,18 @@ public class HelperUtil {
                 .doubleValue();
     }
 
-    public static String deleteSecondsFromDate(String date) {
-        return Instant.parse(date).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
-                .toString();
+    public static boolean isValidTimestampFormat(String timestamp) {
+        Pattern pattern = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$");
+        return pattern.matcher(timestamp).matches();
     }
+
+    public static String extractDocumentType(String text) {
+        Pattern pattern = Pattern.compile("^(.+?)\\s*№");
+        Matcher matcher = pattern.matcher(text);
+        if (matcher.find()) {
+            return matcher.group(1).trim();
+        }
+        return null;
+    }
+
 }

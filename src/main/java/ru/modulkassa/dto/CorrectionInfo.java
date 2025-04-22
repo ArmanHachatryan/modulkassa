@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CorrectionInfo {
 
-    public String documentDate;
-    public String documentNum;
-    public String reason;
-    public String fiscalSign;
+    private String documentDate;
+    private String documentNum;
+    private String reason;
+    private String fiscalSign;
 }
