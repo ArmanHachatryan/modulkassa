@@ -1,4 +1,4 @@
-package ui.tests;
+package ui.tests.iShopDocument;
 
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,9 +27,9 @@ public class IShopDocumentTest extends UserAdminStandartBaseUITest {
     }
 
     @ParameterizedTest
-    @Description("Успешная фискализация чеков Интернет-магазина. БФР 1.05")
+    @Description("Успешная фискализация чеков Интернет-магазина на мгм 1.05")
     @EnumSource(CheckDocType.class)
-    public void successChequeCreateAndFiscal(CheckDocType checkDocType) throws InterruptedException {
+    public void iShopCheckTest(CheckDocType checkDocType) throws InterruptedException {
         CreateChequePage chequePage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopupIShopUnderControl()

@@ -1,4 +1,4 @@
-package api.tests;
+package api.tests.iShopDocument;
 
 import api.base.UserAdminBaseAPITest;
 import io.qameta.allure.Description;
@@ -22,66 +22,42 @@ import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 import static ru.modulkassa.util.AssertUtil.iShopDocumentPositionsAsserts;
 import static ru.modulkassa.util.AssertUtil.iShopDocumentRootAsserts;
 
-public class IShopDocumentFn1_05Test extends UserAdminBaseAPITest {
+/** Общие кейсы связанные с документами Интернет-магазина {{base_url}}/fn/v2/doc */
+public class IShopDocumentTest extends UserAdminBaseAPITest {
 
     protected RetailPoint retailPoint;
-    protected String slotId;
     protected AssociationInfo association;
-    protected KKM kkm = KKM.BFR_1_05;
 
     @Override
     @BeforeEach
     public void setUp() {
         super.setUp();
         retailPoint = ApiHelperUtil.createRetailPointDEMOFiscalServiceEnabled(user);
-        slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 
     @ParameterizedTest
-    @Description("Создание и фискализация чеков Интернет-магазина. БФР с мгм 1.05")
-    @EnumSource(CheckDocType.class)
-    public void successFiscalIShopCheckV2DocTest(CheckDocType docType) {
-        IShopDocument expected = ApiHelperUtil.sendCheckEPV2Doc(docType, association);
-        ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
-
+    @Description("Ручная смена статуса чеков Интернет-магазина")
+    @EnumSource(value = State.class,
+            names = {"PRINTED"},
+            mode = EnumSource.Mode.EXCLUDE)
+    public void changeIShopDocumentStateTest(State state) {
+        IShopDocument expected = DTOGeneratorUtil.getRandomIShopDocument();
+        ApiClientService.sendDocumentEPV2Doc(association, expected, SUCCESS);
+        ApiClientService.changeIShopDocumentState(admin, retailPoint, expected.getId(), state, SUCCESS);
         IShopDocumentFullInfo actual = ApiHelperUtil
-                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);
+                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, state);
 
-        Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
-        AssertUtil.iShopDocumentRootAsserts(actual, expected);
-        AssertUtil.iShopDocumentPositionsAsserts(actual, expected);
-        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
-        AssertUtil.iShopDocumentStatusAsserts(actual, expected);
-        AssertUtil.iShopDocumentPaymentsAsserts(actual, expected);
+        Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(state.name());
     }
 
     @ParameterizedTest
-    @Description("Создание и фискализация чеков коррекций, которые разрешены на мгм 1.05")
-    @EnumSource(value = CheckCorrectionDocType.class,
-                names = {"SALE_RETURN_CORRECTION", "BUY_RETURN_CORRECTION"},
-                mode = EnumSource.Mode.EXCLUDE)
-    public void successFiscalIShopCheckCorrectionV2DocTest(CheckCorrectionDocType docType) {
-        IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
-        ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
-
-        IShopDocumentFullInfo actual = ApiHelperUtil
-                .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);
-
-        Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
-        AssertUtil.iShopDocumentRootAsserts(actual, expected);
-        AssertUtil.iShopDocumentPositionsAsserts(actual, expected);
-        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
-        AssertUtil.iShopDocumentStatusAsserts(actual, expected);
-        AssertUtil.iShopDocumentPaymentsAsserts(actual, expected);
-    }
-
-    @ParameterizedTest
-    @Description("Создание и не успешная фискализация чеков коррекций, которые не разрешены на мгм 1.05")
+    @Description("Попытка фискализации неподдерживаемых типов чеков коррекций на мгм 1.05")
     @EnumSource(value = CheckCorrectionDocType.class,
             names = {"SALE_CORRECTION", "BUY_CORRECTION"},
             mode = EnumSource.Mode.EXCLUDE)
     public void unSupportedCheckCorrectionTypeTest(CheckCorrectionDocType docType) {
+        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
         IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
 
@@ -104,8 +80,9 @@ public class IShopDocumentFn1_05Test extends UserAdminBaseAPITest {
     }
 
     @RepeatedTest(5)
-    @Description("Время в ссылке ofdReceipt должно быть равным значению из qrDate в чеке ИМ, если оно не null. БФР 1.05")
-    public void OfdReceiptValidTimeTest() {
+    @Description("Время в ссылке ofdReceipt должно быть равным значению из qrDate в чеке ИМ, если оно не null")
+    public void OfdReceiptHasValidTimeTest() {
+        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
         ApiClientService.sendDocumentEPV2Doc(association, DTOGeneratorUtil.getRandomCheckDTO(), SUCCESS);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
 
