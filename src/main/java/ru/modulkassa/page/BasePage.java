@@ -1,15 +1,14 @@
 package ru.modulkassa.page;
 
 import com.codeborne.selenide.SelenideElement;
-import ru.modulkassa.common.ui.NavigationButtonName;
 
 import static com.codeborne.selenide.Selenide.$x;
 
 abstract public class BasePage {
 
-    private static class PrimaryHeader {
+    private class PrimaryHeader {
 
-            private final static String ul = "//div[@class='header__primary']//span[text()='%s']";
+            private final static String tab = "//div[@class='header__primary']//span[text()='%s']";
     }
 
     private final SelenideElement addRetailPointButton = $x("//button[text()='Добавить точку продаж']");
@@ -19,8 +18,23 @@ abstract public class BasePage {
         return new RetailPointPage();
     }
 
-    public StatisticPage clickNavigationButton(NavigationButtonName navigationButtonName) {
-        $x(String.format(PrimaryHeader.ul, navigationButtonName.getDescription())).click();
+    public StatisticPage clickStatisticNavButton() {
+        $x(String.format(PrimaryHeader.tab, "Статистика")).click();
         return new StatisticPage();
+    }
+
+    public CounteragentPage clickContragentsNavButton() {
+        $x(String.format(PrimaryHeader.tab, "Контрагенты")).click();
+        return new CounteragentPage();
+    }
+
+    public ChequePage clickDocumentsNavButton() {
+        $x(String.format(PrimaryHeader.tab, "Документы")).click();
+        return new ChequePage();
+    }
+
+    public RetailPointPage clickRetailPointNavButton() {
+        $x(String.format(PrimaryHeader.tab, "Точки продаж")).click();
+        return new RetailPointPage();
     }
 }

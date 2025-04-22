@@ -2,14 +2,15 @@ package ru.modulkassa.service;
 
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
-import ru.modulkassa.common.api.HttpStatus;
-import ru.modulkassa.common.api.RetailPointType;
+import ru.modulkassa.common.constants.HttpStatus;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.common.constants.State;
 import ru.modulkassa.dto.request.*;
 import ru.modulkassa.dto.response.AssociationInfo;
 import ru.modulkassa.dto.response.PosUserInfo;
 
 import static io.restassured.RestAssured.given;
-import static ru.modulkassa.common.Constants.BASE_URL;
+import static ru.modulkassa.common.Environment.BASE_URL;
 
 public class ApiClientService {
 
@@ -17,19 +18,22 @@ public class ApiClientService {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
                 .when()
-                .contentType(ContentType.JSON)
                 .delete(BASE_URL + "/api/v1/user")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
     public static Response registerUser(User body, HttpStatus status) {
         return given()
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(body)
                 .post(BASE_URL + "/api/v1/web-user")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -37,11 +41,13 @@ public class ApiClientService {
                                             User admin, HttpStatus status) {
         return given()
                 .auth().basic(admin.getEmail(), admin.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(tariff)
                 .post(BASE_URL + "/api/v2/admin/user/" + user.getEmail() + "/feature-set")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -50,11 +56,13 @@ public class ApiClientService {
         String type = retailPointType.name();
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(retailPoint)
                 .post(BASE_URL + "/api/v1/retail-points?type=" + type)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -62,11 +70,13 @@ public class ApiClientService {
                                               PosLinkToken posLinkToken, HttpStatus status) {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(posLinkToken)
                 .put(BASE_URL + "/api/v1/retail-point/" + retailPointId)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -74,10 +84,12 @@ public class ApiClientService {
                                                Integer posLinkToken, HttpStatus status) {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .post(BASE_URL + "/api/v1/pos-user?posLinkToken=" + posLinkToken)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -86,11 +98,13 @@ public class ApiClientService {
                                                    HttpStatus status) {
         return given()
                 .auth().basic(posUserInfoCreds.getEmail(), posUserInfoCreds.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(KKMInfo)
                 .put(BASE_URL + "/api/v1/retail-point/" + retailPointId + "/kkm")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -99,7 +113,9 @@ public class ApiClientService {
                 .auth().basic(admin.getEmail(), admin.getPassword())
                 .when()
                 .get(BASE_URL + "/api/v1/bfr-server/slot/?url=" + url +"&" + "fn=" + fn)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -108,7 +124,9 @@ public class ApiClientService {
                 .auth().basic(admin.getEmail(), admin.getPassword())
                 .when()
                 .get(BASE_URL + "/api/v1/bfr-server/blocked-slots")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -117,7 +135,9 @@ public class ApiClientService {
                 .auth().basic(admin.getEmail(), admin.getPassword())
                 .when()
                 .put(BASE_URL + "/api/v1/bfr-server/slot/" + slotId + "/unblock")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -126,18 +146,22 @@ public class ApiClientService {
                 .auth().basic(user.getEmail(), user.getPassword())
                 .when()
                 .post(BASE_URL + "/api/fn/v1/associate/" + retailPointId)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
     public static Response sendDocumentEPV2Doc(AssociationInfo associationInfo, IShopDocument IShopDocument, HttpStatus status) {
         return given()
                 .auth().basic(associationInfo.getUserName(), associationInfo.getPassword())
-                .when()
                 .contentType(ContentType.JSON)
+                .when()
                 .body(IShopDocument)
                 .post(BASE_URL + "/api/fn/v2/doc")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -152,7 +176,9 @@ public class ApiClientService {
                 .queryParam("sortDirection=desc")
                 .contentType(ContentType.JSON)
                 .get(BASE_URL + "/api/fn/v1/retail-point/" + retailPoint.getId() + "/docs")
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 
@@ -160,9 +186,23 @@ public class ApiClientService {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
                 .when()
-                .contentType(ContentType.JSON)
                 .get(BASE_URL + "/api/fn/v1/retail-point/" + retailPoint.getId() + "/docs/" + documentId)
-                .then().log().ifError().statusCode(status.getCode())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
+                .extract().response();
+    }
+
+    public static Response changeIShopDocumentState(User admin, RetailPoint retailPoint,
+                                                    String remoteId, State state, HttpStatus status) {
+        return given()
+                .auth().basic(admin.getEmail(), admin.getPassword())
+                .when()
+                .post(BASE_URL + "/api/fn/v1/admin/retail-point/" + retailPoint.getId()
+                        + "/document/" + remoteId + "/status/" + state.name())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
                 .extract().response();
     }
 }

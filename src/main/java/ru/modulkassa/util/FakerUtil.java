@@ -115,8 +115,12 @@ public class FakerUtil {
         return Double.parseDouble(faker_ru.commerce().price().replace(',', '.'));
     }
 
-    public static Double generateRandomQuantity() {
+    public static Double generateRandomQuantityBetween1_11() {
         return (double)faker_ru.random().nextInt(1, 11);
+    }
+
+    public static Integer generateRandomIntegerBetween1_9() {
+        return faker_ru.random().nextInt(1, 9);
     }
 }
 

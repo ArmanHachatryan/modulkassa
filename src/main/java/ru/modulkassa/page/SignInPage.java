@@ -1,10 +1,11 @@
 package ru.modulkassa.page;
 
+import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
 
 import static com.codeborne.selenide.Selenide.$x;
 import static com.codeborne.selenide.Selenide.open;
-import static ru.modulkassa.common.Constants.BASE_URL;
+import static ru.modulkassa.common.Environment.BASE_URL;
 
 public class SignInPage {
 
@@ -19,12 +20,12 @@ public class SignInPage {
     }
 
     public SignInPage setEmail(String email) {
-        emailField.setValue(email);
+        emailField.shouldBe(Condition.editable).setValue(email);
         return this;
     }
 
     public SignInPage setPassword(String password) {
-        passwordField.setValue(password);
+        passwordField.shouldBe(Condition.editable).setValue(password);
         return this;
     }
 

@@ -74,3 +74,5 @@
     - `git reset --soft HEAD~1` - откатить commit, сохранив изменения файл перед commit
     - `git reset HEAD~1` - откатить commit и удалить из index
     - `git reset --hard HEAD~1` - удалить commit, откатив файл
+
+    - `git restore --staged <file_name>` - убрать файл из index area, file_name - path from Repository Root

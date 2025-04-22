@@ -2,21 +2,28 @@ package ru.modulkassa.page;
 
 import com.codeborne.selenide.SelenideElement;
 
-import java.time.Duration;
-
-import static com.codeborne.selenide.Condition.interactable;
 import static com.codeborne.selenide.Selenide.$x;
 
 public class StatisticPage extends BasePage {
 
-    private static class PopupSaveTimeOnLoadOrder {
-        private final static SelenideElement iGotItPopupButton =
+    private class PopupSaveTimeOnLoadOrder {
+        private static final SelenideElement iGotItButton =
                 $x("//div[@class='popup_overlay']//button");
     }
 
-    public StatisticPage clickIGotItPopupButton() throws InterruptedException {
-        PopupSaveTimeOnLoadOrder.iGotItPopupButton.shouldBe(interactable, Duration.ofSeconds(3)).click();
-        return new StatisticPage();
+    private class PopupIShopUnderControl {
+        private static final SelenideElement closeButton =
+                $x("//a[@class='popup_close icon-close']");
+    }
+
+    public StatisticPage clickIGotItButtonOnPopupSaveTimeOnLoadOrder() {
+        PopupSaveTimeOnLoadOrder.iGotItButton.click();
+        return this;
+    }
+
+    public StatisticPage clickCloseButtonOnPopupIShopUnderControl() {
+        PopupIShopUnderControl.closeButton.click();
+        return this;
     }
 
 }

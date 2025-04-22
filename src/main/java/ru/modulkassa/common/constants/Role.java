@@ -1,4 +1,4 @@
-package ru.modulkassa.common.api;
+package ru.modulkassa.common.constants;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,6 +21,7 @@ public enum Role {
     SYSADMIN("SYSADMIN"),
     APIUSER("APIUSER"),
     POSUSER("POSUSER"),
+    MOG_ADMIN("MOG_ADMIN"),
     ADMIN_AS_CLIENT("ADMIN_AS_CLIENT");
 
     private final String name;

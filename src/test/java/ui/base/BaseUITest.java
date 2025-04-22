@@ -14,7 +14,7 @@ abstract public class BaseUITest {
     protected void setUp() {
         WebDriverManager.chromedriver().setup();
         Configuration.browserSize = "1920x1080";
-        Configuration.timeout = 1000;
+        Configuration.timeout = 7000;
         SelenideLogger.addListener("AllureSelenide", new AllureSelenide());
     }
 

@@ -1,4 +1,4 @@
-package ru.modulkassa.common.api;
+package ru.modulkassa.common.constants;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
