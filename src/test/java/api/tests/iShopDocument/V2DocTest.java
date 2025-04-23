@@ -6,8 +6,6 @@ import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import ru.modulkassa.common.constants.*;
 import ru.modulkassa.dto.request.IShopDocument;
 import ru.modulkassa.dto.request.RetailPoint;
@@ -22,7 +20,7 @@ import ru.modulkassa.util.DTOGeneratorUtil;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 
-/** Проверка работы EP {{base_url}}/fn/v2/doc */
+/** Тестирование EP {{base_url}}/fn/v2/doc */
 public class V2DocTest extends UserAdminBaseAPITest {
 
     protected RetailPoint retailPoint;
@@ -36,10 +34,31 @@ public class V2DocTest extends UserAdminBaseAPITest {
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 
-    @ParameterizedTest
-    @Description("Создание и фискализация чеков Интернет-магазина на мгм 1.05")
-    @EnumSource(CheckDocType.class)
-    public void iShopCheckTest(CheckDocType docType) {
+    @Test
+    @Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
+    public void iShopCheckSaleTest() {
+        iShopCheckTest(CheckDocType.SALE);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
+    public void iShopCheckReturnTest() {
+        iShopCheckTest(CheckDocType.RETURN);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
+    public void iShopCheckBuyTest() {
+        iShopCheckTest(CheckDocType.BUY);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
+    public void iShopCheckBuyReturnTest() {
+        iShopCheckTest(CheckDocType.BUY_RETURN);
+    }
+
+    private void iShopCheckTest(CheckDocType docType) {
         String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
         IShopDocument expected = ApiHelperUtil.sendCheckEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
@@ -55,10 +74,31 @@ public class V2DocTest extends UserAdminBaseAPITest {
         AssertUtil.iShopDocumentPaymentsAsserts(actual, expected);
     }
 
-    @ParameterizedTest
-    @Description("Создание и фискализация чеков коррекций на мгм 2.0")
-    @EnumSource(CheckCorrectionDocType.class)
-    public void iShopCheckCorrectionTest(CheckCorrectionDocType docType) {
+    @Test
+    @Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
+    public void iShopCheckSaleCorrectionTest() {
+        iShopCheckCorrectionTest(CheckCorrectionDocType.SALE_CORRECTION);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
+    public void iShopCheckBuyCorrectionTest() {
+        iShopCheckCorrectionTest(CheckCorrectionDocType.BUY_CORRECTION);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
+    public void iShopCheckSaleReturnCorrectionTest() {
+        iShopCheckCorrectionTest(CheckCorrectionDocType.SALE_RETURN_CORRECTION);
+    }
+
+    @Test
+    @Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
+    public void iShopCheckBuyReturnCorrectionTest() {
+        iShopCheckCorrectionTest(CheckCorrectionDocType.BUY_RETURN_CORRECTION);
+    }
+
+    private void iShopCheckCorrectionTest(CheckCorrectionDocType docType) {
         String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_2_0);
         IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);

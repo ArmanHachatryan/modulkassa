@@ -1,7 +1,6 @@
 plugins {
     id("java")
     id("io.qameta.allure") version "2.12.0"
-    id("org.gradle.test-retry") version "1.5.0"
 }
 
 group = "ru.modulkassa"
@@ -39,10 +38,6 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     systemProperty("file.encoding", "UTF-8")
-    reports.junitXml.isOutputPerTestCase = true
-    retry {
-        maxRetries.set(1)
-    }
 }
 
 tasks.withType<JavaCompile> {

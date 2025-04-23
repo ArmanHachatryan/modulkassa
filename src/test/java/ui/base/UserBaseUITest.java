@@ -1,5 +1,6 @@
 package ui.base;
 
+import io.qameta.allure.Description;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import ru.modulkassa.dto.request.User;
@@ -11,6 +12,7 @@ abstract public class UserBaseUITest extends BaseUITest {
 
     @Override
     @BeforeEach
+    @Description("Создание аккаунта пользователя")
     public void setUp() {
         super.setUp();
         user = ApiHelperUtil.createUser();
@@ -18,6 +20,7 @@ abstract public class UserBaseUITest extends BaseUITest {
 
     @Override
     @AfterEach
+    @Description("Удаление аккаунта пользователя")
     public void tearDown() {
         ApiHelperUtil.deleteUser(user);
         super.tearDown();
