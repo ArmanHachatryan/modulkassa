@@ -78,8 +78,8 @@ public class DTOGeneratorUtil {
     }
 
     public static IShopDocument getRandomCheckDTO() {
-        String docType = FakerUtil.generateRandomEnumValue(CheckDocType.class).name();
-        String taxMode = FakerUtil.generateRandomEnumValue(TaxMode.class).name();
+        String docType = FakerUtil.generateCheckDocType().name();
+        String taxMode = FakerUtil.generateTaxMode().name();
 
         ArrayList<InventPosition> inventPositionsArray = getRandomInventPositionList();
         ArrayList<MoneyPosition> moneyPositionArrayList = getRandomMoneyPositionArrayList(inventPositionsArray);
@@ -109,8 +109,8 @@ public class DTOGeneratorUtil {
     }
 
     private static CorrectionInfo getRandomCorrectionInfoDTO() {
-        String reason = FakerUtil.generateRandomEnumValue(Reason.class).name();
-        String fiscalSign = FakerUtil.generateRandomBoolean() ? FakerUtil.generateRandomDocumentNum() : null;
+        String reason = FakerUtil.generateReason().name();
+        String fiscalSign = FakerUtil.generateRandomBoolean() ? FakerUtil.generateRandomFiscalSign() : null;
 
         return CorrectionInfo.builder()
                 .documentDate(FakerUtil.generateCurrentIsoTimestamp())
@@ -127,16 +127,16 @@ public class DTOGeneratorUtil {
                 .name(FakerUtil.generateRandomItemName())
                 .measure(FakerUtil.generateRandomEnumValue(Measure.class).name())
                 .price(FakerUtil.generateRandomPrice())
-                .quantity(FakerUtil.generateRandomQuantityBetween1_11())
+                .quantity(FakerUtil.generateWholeNumberBetween1_11())
                 .vatTag(FakerUtil.generateRandomEnumValue(VatTag.class).getValue())
                 .paymentObject(FakerUtil.generateRandomEnumValue(PaymentObject.class).name())
-                .paymentMethod(FakerUtil.generateRandomEnumValue(PaymentMethod.class).name())
+                .paymentMethod(FakerUtil.generatePaymentMethod().name())
                 .build();
     }
 
     private static ArrayList<InventPosition> getRandomInventPositionList() {
         ArrayList<InventPosition> inventPositionArrayList = new ArrayList<>();
-        for (int i = 0; i < FakerUtil.generateRandomQuantityBetween1_11(); i++) {
+        for (int i = 0; i < FakerUtil.generateWholeNumberBetween1_11(); i++) {
             inventPositionArrayList.add(getRandomInventPosition());
         }
         return inventPositionArrayList;
@@ -152,7 +152,7 @@ public class DTOGeneratorUtil {
 
         MoneyPosition moneyPosition = MoneyPosition.builder()
                 .sum(sum)
-                .paymentType(FakerUtil.generateRandomEnumValue(PaymentType.class).name())
+                .paymentType(FakerUtil.generatePaymentType().name())
                 .build();
 
         moneyPositionArrayList.add(moneyPosition);
