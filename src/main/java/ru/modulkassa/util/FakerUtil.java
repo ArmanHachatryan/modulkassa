@@ -1,8 +1,10 @@
 package ru.modulkassa.util;
 
 import net.datafaker.Faker;
+import ru.modulkassa.common.constants.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -57,6 +59,26 @@ public class FakerUtil {
         return values.get(faker_en.random().nextInt(values.size()));
     }
 
+    public static CheckDocType generateCheckDocType() {
+        return generateRandomEnumValue(CheckDocType.class);
+    }
+
+    public static TaxMode generateTaxMode() {
+        return generateRandomEnumValue(TaxMode.class);
+    }
+
+    public static PaymentType generatePaymentType() {
+        return generateRandomEnumValue(PaymentType.class);
+    }
+
+    public static PaymentMethod generatePaymentMethod() {
+        return generateRandomEnumValue(PaymentMethod.class);
+    }
+
+    public static Reason generateReason() {
+        return generateRandomEnumValue(Reason.class);
+    }
+
     // Генерация ИНН Юр. лица
     public static String generateRandomLegalInn() {
         int[] weights = {2, 4, 10, 3, 5, 9, 4, 6, 8};
@@ -99,12 +121,21 @@ public class FakerUtil {
         return DateTimeFormatter.ISO_INSTANT.format(Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
     }
 
+    public static String generateDocumentDate() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        return LocalDate.now().format(formatter);
+    }
+
     public static String generateRandomBarcode() {
         return faker_en.number().digits(10);
     }
 
     public static String generateRandomDocumentNum() {
         return faker_en.regexify("[1-9]{1,16}");
+    }
+
+    public static String generateRandomFiscalSign() {
+        return generateRandomDocumentNum();
     }
 
     public static String generateRandomItemName() {
@@ -115,7 +146,7 @@ public class FakerUtil {
         return Double.parseDouble(faker_ru.commerce().price().replace(',', '.'));
     }
 
-    public static Double generateRandomQuantityBetween1_11() {
+    public static Double generateWholeNumberBetween1_11() {
         return (double)faker_ru.random().nextInt(1, 11);
     }
 

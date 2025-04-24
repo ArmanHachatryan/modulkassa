@@ -2,10 +2,7 @@ package ru.modulkassa.page;
 
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
-import ru.modulkassa.common.constants.CheckDocType;
-import ru.modulkassa.common.constants.PaymentMethod;
-import ru.modulkassa.common.constants.PaymentType;
-import ru.modulkassa.common.constants.TaxMode;
+import ru.modulkassa.common.constants.*;
 import ru.modulkassa.util.FakerUtil;
 
 import static com.codeborne.selenide.Selenide.$x;
@@ -19,8 +16,9 @@ public class CreateChequePage extends DocumentPage{
 
         private final static SelenideElement title = $x("//h1");
         private final static String field = "//div[text()='%s']/following-sibling::*";
-        private final static String chequeType = "//div[text()='%s']";
+        private final static String list = "//div[text()='%s']";
         private final static SelenideElement saveButton = $x("//button[text()='Сохранить']");
+        private final static SelenideElement checkCorrectionCheckBox = $x("//span[text()='Чек коррекции']");
     }
 
     public CreateChequePage clickCreateChequeButton() {
@@ -34,19 +32,19 @@ public class CreateChequePage extends DocumentPage{
 
     public CreateChequePage chooseCheckType(CheckDocType docType) {
         $x(String.format(Form.field, "Тип чека")).click();
-        $x(String.format(Form.chequeType, docType.getRuCheckName())).click();
+        $x(String.format(Form.list, docType.getRuCheckName())).click();
         return this;
     }
 
     public CreateChequePage choosePaymentType(PaymentType paymentType) {
         $x(String.format(Form.field, "Способ оплаты")).click();
-        $x(String.format(Form.chequeType, paymentType.getRuName())).click();
+        $x(String.format(Form.list, paymentType.getRuName())).click();
         return this;
     }
 
     public CreateChequePage choosePaymentMethod(PaymentMethod paymentMethod) {
         $x(String.format(Form.field, "Признак расчета")).click();
-        $x(String.format(Form.chequeType, paymentMethod.getRuName())).click();
+        $x(String.format(Form.list, paymentMethod.getRuName())).click();
         return this;
     }
 
@@ -62,7 +60,33 @@ public class CreateChequePage extends DocumentPage{
 
     public CreateChequePage chooseTaxMode(TaxMode taxMode) {
         $x(String.format(Form.field, "СНО")).click();
-        $x(String.format(Form.chequeType, taxMode.getRuName())).click();
+        $x(String.format(Form.list, taxMode.getRuName())).click();
+        return this;
+    }
+
+    public CreateChequePage clickCheckCorrectionCheckbox() {
+        Form.checkCorrectionCheckBox.click();
+        return this;
+    }
+
+    public CreateChequePage chooseReason(Reason reason) {
+        $x(String.format(Form.field, "Тип коррекции")).click();
+        $x(String.format(Form.list, reason.getRuName())).click();
+        return this;
+    }
+
+    public CreateChequePage inputDocumentDate(String DocumentDate) {
+        $x(String.format(Form.field, "Дата совершения расчета")).setValue(DocumentDate);
+        return this;
+    }
+
+    public CreateChequePage inputDocumentNum(String documentNum) {
+        $x(String.format(Form.field, "Номер документа основания коррекции")).setValue(documentNum);
+        return this;
+    }
+
+    public CreateChequePage inputFiscalSign(String fiscalSign) {
+        $x(String.format(Form.field, "Номер фискального признака документа")).setValue(fiscalSign);
         return this;
     }
 
@@ -73,16 +97,6 @@ public class CreateChequePage extends DocumentPage{
     public CreateChequePage chooseInventDemo(Integer inventNumber) {
         Table.inventNameField.click();
         $x(String.format("(//div[@class='Select-option'])[%s]", inventNumber)).click();
-        return this;
-    }
-
-    public CreateChequePage setRandomChequeBody() {
-        choosePaymentType(FakerUtil.generateRandomEnumValue(PaymentType.class));
-        choosePaymentMethod(FakerUtil.generateRandomEnumValue(PaymentMethod.class));
-        inputPhoneNumberOrEmail(FakerUtil.generateRandomEmail());
-        inputCashierName(FakerUtil.generateRandomUserFullName());
-        chooseTaxMode(FakerUtil.generateRandomEnumValue(TaxMode.class));
-        chooseInventDemo(FakerUtil.generateRandomIntegerBetween1_9());
         return this;
     }
 

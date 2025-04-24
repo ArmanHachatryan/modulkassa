@@ -15,7 +15,6 @@ import ru.modulkassa.service.ApiClientService;
 import ru.modulkassa.util.ApiHelperUtil;
 import ru.modulkassa.util.AssertUtil;
 import ru.modulkassa.util.DTOGeneratorUtil;
-import ru.modulkassa.util.FakerUtil;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 import static ru.modulkassa.util.AssertUtil.iShopDocumentPositionsAsserts;
