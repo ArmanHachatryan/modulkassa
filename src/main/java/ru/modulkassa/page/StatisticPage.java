@@ -6,6 +6,16 @@ import static com.codeborne.selenide.Selenide.$x;
 
 public class StatisticPage extends BasePage {
 
+    private class JoyRide {
+        private static final SelenideElement closeButton =
+                $x("//div[text()='Меню личного кабинета']/preceding-sibling::button");
+    }
+
+    public StatisticPage clickJoyRideCloseButton() {
+        JoyRide.closeButton.click();
+        return this;
+    }
+
     private class PopupSaveTimeOnLoadOrder {
         private static final SelenideElement iGotItButton =
                 $x("//div[@class='popup_overlay']//button");

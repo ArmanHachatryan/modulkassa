@@ -20,11 +20,11 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 
     @Override
     @BeforeEach
-    @Description("Создание точки продаж и привязка ее к БФР с мгм 2.0")
+    @Description("Создание точки продаж и привязка ее к БФР с мгм 1.2")
     public void setUp() {
         super.setUp();
-        RetailPoint retailPoint = ApiHelperUtil.createRetailPointDEMOFiscalServiceEnabled(user);
-        slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_2_0);
+        RetailPoint retailPoint = ApiHelperUtil.createDEMORetailPointFiscalServiceEnabled(user);
+        slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
     }
 
     @Test
@@ -55,8 +55,8 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
         CreateChequePage chequePage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopupIShopUnderControl()
-                .clickDocumentsNavButton()
                 .clickJoyRideCloseButton()
+                .clickDocumentsNavButton()
                 .clickTabCreateCheque()
                 .clickCreateChequeButton()
                 .chooseCheckType(checkDocType)
@@ -66,16 +66,15 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
                 .inputCashierName(FakerUtil.generateRandomUserFullName())
                 .chooseTaxMode(FakerUtil.generateTaxMode())
                 .chooseInventDemo(FakerUtil.generateRandomIntegerBetween1_9())
-                .clickSaveButton();
+                .clickSaveButton()
+                .successCreatingChequeNotificationIsDisplayed();
 
         ApiClientService.unblockSlotId(admin, slotId, HttpStatus.SUCCESS);
-        Boolean notificationIsDisplayed = chequePage.successNotificationIsDisplayed();
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
         Integer firstRaw = 2;
         SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(notificationIsDisplayed).isTrue();
             softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
             softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkDocType.getRuCheckName());
         });
@@ -109,8 +108,8 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
         CreateChequePage chequePage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopupIShopUnderControl()
-                .clickDocumentsNavButton()
                 .clickJoyRideCloseButton()
+                .clickDocumentsNavButton()
                 .clickTabCreateCheque()
                 .clickCreateChequeButton()
                 .chooseCheckType(checkDocType)
@@ -125,16 +124,15 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
                 .inputDocumentDate(FakerUtil.generateDocumentDate())
                 .inputDocumentNum(FakerUtil.generateRandomDocumentNum())
                 .inputFiscalSign(FakerUtil.generateRandomFiscalSign())
-                .clickSaveButton();
+                .clickSaveButton()
+                .successCreatingChequeNotificationIsDisplayed();
 
         ApiClientService.unblockSlotId(admin, slotId, HttpStatus.SUCCESS);
-        Boolean notificationIsDisplayed = chequePage.successNotificationIsDisplayed();
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
         Integer firstRaw = 2;
         SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(notificationIsDisplayed).isTrue();
             softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
             softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkCorrectionDocType.getRuCheckName());
         });

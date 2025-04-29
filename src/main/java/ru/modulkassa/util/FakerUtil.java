@@ -153,5 +153,14 @@ public class FakerUtil {
     public static Integer generateRandomIntegerBetween1_9() {
         return faker_ru.random().nextInt(1, 9);
     }
+
+    public static String generateStringDiscountSize() {
+        double result = faker_en.random().nextDouble(0.01, 100.00);
+        return String.valueOf(Math.round(result * 100.0) / 100.0);
+    }
+
+    public static String generateDiscountName() {
+        return faker_ru.darkSouls().covenants() + " " + faker_ru.random().nextInt();
+    }
 }
 

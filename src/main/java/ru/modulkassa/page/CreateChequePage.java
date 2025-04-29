@@ -2,8 +2,8 @@ package ru.modulkassa.page;
 
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
+import org.assertj.core.api.Assertions;
 import ru.modulkassa.common.constants.*;
-import ru.modulkassa.util.FakerUtil;
 
 import static com.codeborne.selenide.Selenide.$x;
 
@@ -105,7 +105,9 @@ public class CreateChequePage extends DocumentPage{
         return this;
     }
 
-    public Boolean successNotificationIsDisplayed() {
-        return successNotification.shouldBe(Condition.visible).isDisplayed();
+    public CreateChequePage successCreatingChequeNotificationIsDisplayed() {
+        Boolean result = successNotification.shouldBe(Condition.visible).isDisplayed();
+        Assertions.assertThat(result).isTrue();
+        return this;
     }
 }

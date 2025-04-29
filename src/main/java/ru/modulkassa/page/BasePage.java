@@ -37,4 +37,9 @@ abstract public class BasePage {
         $x(String.format(PrimaryHeader.tab, "Точки продаж")).click();
         return new RetailPointPage();
     }
+
+    public DiscountsPage clickDiscountsNavButton() {
+        $x(String.format(PrimaryHeader.tab, "Скидки")).click();
+        return new DiscountsPage();
+    }
 }

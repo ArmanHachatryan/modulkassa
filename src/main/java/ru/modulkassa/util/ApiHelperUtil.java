@@ -19,10 +19,17 @@ public class ApiHelperUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(ApiHelperUtil.class);
 
-    public static RetailPoint createRetailPointDEMOFiscalServiceEnabled(User user) {
+    public static RetailPoint createDEMORetailPointFiscalServiceEnabled(User user) {
         RetailPoint retailPoint = DTOGeneratorUtil.getRandomRetailPointDTO();
         retailPoint.getSettings().setFiscalServiceEnabled(true);
         ApiClientService.createRetailPoint(user, RetailPointType.DEMO, retailPoint, SUCCESS);
+        logger.info("Created RetailPointId=" + retailPoint.getId() + " for user=" + user.getEmail());
+        return retailPoint;
+    }
+
+    public static RetailPoint createBlankRetailPoint(User user) {
+        RetailPoint retailPoint = DTOGeneratorUtil.getRandomRetailPointDTO();
+        ApiClientService.createRetailPoint(user, RetailPointType.BLANK, retailPoint, SUCCESS);
         logger.info("Created RetailPointId=" + retailPoint.getId() + " for user=" + user.getEmail());
         return retailPoint;
     }
