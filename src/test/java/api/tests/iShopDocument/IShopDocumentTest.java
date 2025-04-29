@@ -30,7 +30,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
     @BeforeEach
     public void setUp() {
         super.setUp();
-        retailPoint = ApiHelperUtil.createRetailPointDEMOFiscalServiceEnabled(user);
+        retailPoint = ApiHelperUtil.createDEMORetailPointFiscalServiceEnabled(user);
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 

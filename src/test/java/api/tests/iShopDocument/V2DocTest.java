@@ -30,7 +30,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
     @BeforeEach
     public void setUp() {
         super.setUp();
-        retailPoint = ApiHelperUtil.createRetailPointDEMOFiscalServiceEnabled(user);
+        retailPoint = ApiHelperUtil.createDEMORetailPointFiscalServiceEnabled(user);
         association = ApiHelperUtil.createAssociationForRetailPoint(user, retailPoint);
     }
 
@@ -99,7 +99,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
     }
 
     private void iShopCheckCorrectionTest(CheckCorrectionDocType docType) {
-        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_2_0);
+        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
         IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
         IShopDocumentFullInfo actual = ApiHelperUtil
@@ -108,14 +108,14 @@ public class V2DocTest extends UserAdminBaseAPITest {
         Assertions.assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
         AssertUtil.iShopDocumentRootAsserts(actual, expected);
         AssertUtil.iShopDocumentPositionsAsserts(actual, expected);
-        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), KKM.BFR_2_0);
+        AssertUtil.iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), KKM.BFR_1_2);
         AssertUtil.iShopDocumentStatusAsserts(actual, expected);
     }
 
     @Test
     @Description("Успешное создание чека коррекци, если в теле correctionInfo documentNum:null и reason:'INDEPENDENT'")
     public void documentNumCanBeNullIfReasonIndependentTest() {
-        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_2_0);
+        String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
         IShopDocument expected = DTOGeneratorUtil.getRandomCheckCorrectionDTO();
         expected.getCorrectionInfo().setDocumentNum(null);
         expected.getCorrectionInfo().setReason(Reason.INDEPENDENT.name());
