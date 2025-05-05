@@ -38,9 +38,10 @@ public class DiscountUITest extends UserBaseUITest {
                 .inputDiscountName(discountName)
                 .inputDiscountSize(discountSize)
                 .clickSaveButton()
-                .checkAddDiscountNotificationIsDisplayed();
+                .checkAddDiscountNotificationIsDisplayed()
+                .checkCounter(1);
 
-        Integer firstRaw = 1;
+        int firstRaw = 1;
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isNotNull().isNotEmpty();
             softly.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
@@ -65,7 +66,7 @@ public class DiscountUITest extends UserBaseUITest {
                 .inputDiscountSize(FakerUtil.generateStringDiscountSize())
                 .clickSaveButton();
 
-        Integer firstRaw = 1;
+        int firstRaw = 1;
         String discountCode = discountsPage.getDiscountCodeFromRow(firstRaw);
 
         discountsPage
@@ -87,31 +88,29 @@ public class DiscountUITest extends UserBaseUITest {
     @Test
     @Description("Успешное создание двух разных скидок")
     public void successTwoDiscountCreateTest() throws InterruptedException {
+        int discountCount = 2;
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .checkHasNoOneDiscount()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
+                .clickDiscountsNavButton();
 
-        Thread.sleep(1000);
+        for (int i = 0; i < discountCount; i++) {
+            discountsPage
+                    .clickAddDiscountButton()
+                    .titleOnLayerIsDisplayed()
+                    .inputDiscountName(FakerUtil.generateDiscountName())
+                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .clickSaveButton();
+
+            Thread.sleep(1000);
+        }
 
         discountsPage
-                .clickAddDiscountButton()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton()
-                .checkAddDiscountNotificationIsDisplayed();
+                .checkCounter(discountCount);
 
-        Thread.sleep(1000);
-
-        Integer firstRaw = 1;
-        Integer secondRaw = 2;
+        int firstRaw = 1;
+        int secondRaw = 2;
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(discountsPage.getDiscountNameFromRow(firstRaw))
                     .isNotEqualTo(discountsPage.getDiscountNameFromRow(secondRaw));
@@ -119,7 +118,6 @@ public class DiscountUITest extends UserBaseUITest {
                     .isNotEqualTo(discountsPage.getDiscountSizeFromRow(firstRaw));
             softly.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw))
                     .isNotEqualTo(discountsPage.getDiscountCodeFromRow(secondRaw));
-            softly.assertThat(discountsPage.getCountRaw()).isEqualTo(2);
         });
     }
 
@@ -130,70 +128,57 @@ public class DiscountUITest extends UserBaseUITest {
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
+                .clickDiscountsNavButton();
 
-        Thread.sleep(1000);
+        for (int i = 0; i < 2; i++) {
+            discountsPage
+                    .clickAddDiscountButton()
+                    .titleOnLayerIsDisplayed()
+                    .inputDiscountName(FakerUtil.generateDiscountName())
+                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .clickSaveButton();
 
-        discountsPage
-                .clickAddDiscountButton()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
+            Thread.sleep(1000);
+        }
 
-        Thread.sleep(1000);
-
-        Integer firstRaw = 1;
-        Integer rawCount = 2;
-        Assertions.assertThat(discountsPage.getCountRaw()).isEqualTo(rawCount);
-        String firstDiscountCode = discountsPage.getDiscountCodeFromRow(firstRaw);
-
+        int raw = 1;
+        String expectedDiscountCode = discountsPage.getDiscountCodeFromRow(raw);
         discountsPage
                 .clickDiscountRaw(2)
                 .clickDeleteDiscountButton()
                 .checkDeleteWarningText()
                 .clickAcceptDeleteButton()
-                .checkDeleteNotificationIsDisplayed();
+                .checkDeleteNotificationIsDisplayed()
+                .checkCounter(1);
 
-        rawCount = 1;
-        Assertions.assertThat(discountsPage.getCountRaw()).isEqualTo(rawCount);
-        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw))
-                .isNotNull().isEqualTo(firstDiscountCode);
+        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(raw)).isNotNull().isEqualTo(expectedDiscountCode);
     }
 
     @Test
     @Description("Успешное удаление нескольких скидок через выбор всех чекбоксов")
     public void successAllDiscountDeleteTest() throws InterruptedException {
+        int discountCount = 5;
+
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
+                .clickDiscountsNavButton();
 
-        Thread.sleep(1000);
+        for (int i = 0; i < discountCount; i++) {
+            discountsPage
+                    .clickAddDiscountButton()
+                    .titleOnLayerIsDisplayed()
+                    .inputDiscountName(FakerUtil.generateDiscountName())
+                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .clickSaveButton();
 
-        discountsPage
-                .clickAddDiscountButton()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
-
-        Thread.sleep(1000);
-
-        Assertions.assertThat(discountsPage.getCountRaw()).isEqualTo(2);
+            Thread.sleep(1000);
+        }
 
         discountsPage
                 .clickChooseAllCheckBox()
-                .checkSelectedForDeleteCount(2)
+                .checkSelectedForDeleteCount(discountCount)
                 .clickDeleteSelectedButton()
                 .clickAcceptDeleteButton()
                 .checkDeleteSelectedDiscountNotificationIsDisplayed()
@@ -209,7 +194,6 @@ public class DiscountUITest extends UserBaseUITest {
                 .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
-                .checkHasNoOneDiscount()
                 .clickAddDiscountButton()
                 .titleOnLayerIsDisplayed()
                 .inputDiscountName(discountName)
@@ -217,19 +201,22 @@ public class DiscountUITest extends UserBaseUITest {
                 .clickSaveButton();
 
         Thread.sleep(1000);
-        discountsPage
-                .clickAddDiscountButton()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
-                .clickSaveButton();
+
+        for (int i = 0; i < 2; i++) {
+            discountsPage
+                    .clickAddDiscountButton()
+                    .titleOnLayerIsDisplayed()
+                    .inputDiscountName(FakerUtil.generateDiscountName())
+                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .clickSaveButton();
+
+            Thread.sleep(1000);
+        }
 
         discountsPage
-                .inputSearchField(discountName);
+                .inputSearchField(discountName)
+                .checkCounter(1);
 
-        Thread.sleep(1000);
-        Integer firstRaw = 1;
-        Integer rawCount = 1;
-        Assertions.assertThat(discountsPage.getCountRaw()).isEqualTo(rawCount);
-        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
+        Assertions.assertThat(discountsPage.getDiscountNameFromRow(1)).isEqualTo(discountName);
     }
 }
