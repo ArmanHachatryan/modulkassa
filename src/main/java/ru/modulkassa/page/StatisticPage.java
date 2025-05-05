@@ -6,6 +6,7 @@ import static com.codeborne.selenide.Selenide.$x;
 
 public class StatisticPage extends BasePage {
 
+    private static final SelenideElement popupCloseButton = $x("//a[@class='popup_close icon-close']");
     private class JoyRide {
         private static final SelenideElement closeButton =
                 $x("//div[text()='Меню личного кабинета']/preceding-sibling::button");
@@ -16,23 +17,8 @@ public class StatisticPage extends BasePage {
         return this;
     }
 
-    private class PopupSaveTimeOnLoadOrder {
-        private static final SelenideElement iGotItButton =
-                $x("//div[@class='popup_overlay']//button");
-    }
-
-    private class PopupIShopUnderControl {
-        private static final SelenideElement closeButton =
-                $x("//a[@class='popup_close icon-close']");
-    }
-
-    public StatisticPage clickIGotItButtonOnPopupSaveTimeOnLoadOrder() {
-        PopupSaveTimeOnLoadOrder.iGotItButton.click();
-        return this;
-    }
-
-    public StatisticPage clickCloseButtonOnPopupIShopUnderControl() {
-        PopupIShopUnderControl.closeButton.click();
+    public StatisticPage clickCloseButtonOnPopup() {
+        popupCloseButton.click();
         return this;
     }
 

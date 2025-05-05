@@ -23,9 +23,9 @@ abstract public class BasePage {
         return new StatisticPage();
     }
 
-    public CounteragentPage clickContragentsNavButton() {
+    public ContragentPage clickContragentsNavButton() {
         $x(String.format(PrimaryHeader.tab, "Контрагенты")).click();
-        return new CounteragentPage();
+        return new ContragentPage();
     }
 
     public ChequePage clickDocumentsNavButton() {

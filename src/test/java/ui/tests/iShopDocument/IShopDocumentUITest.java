@@ -54,7 +54,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
     private void iShopCheckTest(CheckDocType checkDocType) throws InterruptedException {
         CreateChequePage chequePage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDocumentsNavButton()
                 .clickTabCreateCheque()
@@ -107,7 +107,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
     private void iShopCheckCorrectionTest(CheckDocType checkDocType, CheckCorrectionDocType checkCorrectionDocType) throws InterruptedException {
         CreateChequePage chequePage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDocumentsNavButton()
                 .clickTabCreateCheque()
