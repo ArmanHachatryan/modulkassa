@@ -4,7 +4,6 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 import org.assertj.core.api.Assertions;
-import org.checkerframework.checker.units.qual.C;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Selenide.$$x;
@@ -14,7 +13,7 @@ public class ContragentPage extends BasePage {
 
     private static final SelenideElement h1 = $x("//h1[text()='Контрагенты']");
     private static final SelenideElement toggle = $x("//span[text()='Показывать только кассиров']/..");
-    private static final SelenideElement contragentCounter = $x("//div[@class='table-caption__counter']");
+    private static final SelenideElement counter = $x("//div[@class='table-caption__counter']");
     private static final SelenideElement title = $x("//div[text()='Контрагенты не заданы']");
 
     private static class Notification {
@@ -54,8 +53,8 @@ public class ContragentPage extends BasePage {
         return this;
     }
 
-    public ContragentPage checkContragentCounter(Integer expectedContragentCount) {
-        Assertions.assertThat(Integer.parseInt(contragentCounter.shouldHave(text(String.valueOf(expectedContragentCount)))
+    public ContragentPage checkCounter(int expectedContragentCount) {
+        Assertions.assertThat(Integer.parseInt(counter.shouldHave(text(String.valueOf(expectedContragentCount)))
                 .getText().split("")[0])).isEqualTo(expectedContragentCount);
         Assertions.assertThat(Table.raws.size() - 1).isEqualTo(expectedContragentCount);
         return this;
@@ -66,7 +65,7 @@ public class ContragentPage extends BasePage {
         return this;
     }
 
-    public String getContragentRoleFromRaw(Integer row) {
+    public String getContragentRoleFromRaw(int row) {
         return $x(String.format(Table.column, row + 1, 4)).shouldBe(Condition.visible).getText();
     }
 
@@ -75,7 +74,7 @@ public class ContragentPage extends BasePage {
         return this;
     }
 
-    public ContragentPage checkSelectedForDeleteCount(Integer expectedSelected) {
+    public ContragentPage checkSelectedForDeleteCount(int expectedSelected) {
         Assertions.assertThat(SelectLayer.count.shouldBe(Condition.visible).getText())
                 .isEqualTo(String.valueOf(expectedSelected));
         return this;

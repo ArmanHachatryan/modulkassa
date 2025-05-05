@@ -23,21 +23,21 @@ public class ContragentUITest extends UserBaseUITest {
     @Test
     @Description("После создания точки продаж по дефолту уже создано 6 контрагентов")
     public void contragentsCreatedByDefaultAfterCreatingRetailPointTest() {
-        Integer expectedContragentCount = 6;
+        int expectedContragentCount = 6;
         new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickContragentsNavButton()
                 .checkTitle()
-                .checkContragentCounter(expectedContragentCount);
+                .checkCounter(expectedContragentCount);
     }
 
     @Test
     @Description("Проверка переключателя 'показывать только кассиров'")
     public void switchToggleShowOnlyCashiersTest() {
-        Integer expectedContragentCount = 1;
-        Integer row = 1;
+        int expectedContragentCount = 1;
+        int row = 1;
         String role = ContragentRoles.CASHIER.getRuName();
 
         ContragentPage contragentPage = new SignInPage()
@@ -46,7 +46,7 @@ public class ContragentUITest extends UserBaseUITest {
                 .clickJoyRideCloseButton()
                 .clickContragentsNavButton()
                 .switchToggle()
-                .checkContragentCounter(expectedContragentCount);
+                .checkCounter(expectedContragentCount);
 
         Assertions.assertThat(contragentPage.getContragentRoleFromRaw(row)).isEqualTo(role);
     }
@@ -54,7 +54,7 @@ public class ContragentUITest extends UserBaseUITest {
     @Test
     @Description("Удалить всех контрагентов с помощью выделения чекбоксов")
     public void deleteAllContragentsTest() {
-        Integer expectedSelectedForDeleteCount = 6;
+        int expectedSelectedForDeleteCount = 6;
         new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()

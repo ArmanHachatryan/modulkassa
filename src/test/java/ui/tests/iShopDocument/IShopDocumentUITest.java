@@ -73,7 +73,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
-        Integer firstRaw = 2;
+        int firstRaw = 2;
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
             softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkDocType.getRuCheckName());
@@ -131,7 +131,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
-        Integer firstRaw = 2;
+        int firstRaw = 2;
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
             softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkCorrectionDocType.getRuCheckName());

@@ -12,13 +12,18 @@ public class CreateChequePage extends DocumentPage{
     private final SelenideElement createChequeButton = $x("//button[text()='Создать чек']");
     private final SelenideElement successNotification = $x("//div[text()='Чек создан']");
 
-    private class Form {
+    private static class Form {
 
         private final static SelenideElement title = $x("//h1");
         private final static String field = "//div[text()='%s']/following-sibling::*";
         private final static String list = "//div[text()='%s']";
         private final static SelenideElement saveButton = $x("//button[text()='Сохранить']");
         private final static SelenideElement checkCorrectionCheckBox = $x("//span[text()='Чек коррекции']");
+    }
+
+    private static class Table {
+
+        private final static SelenideElement inventNameField = $x("(//table/tbody/tr/td)[1]");
     }
 
     public CreateChequePage clickCreateChequeButton() {
@@ -90,11 +95,7 @@ public class CreateChequePage extends DocumentPage{
         return this;
     }
 
-    private class Table {
-        private final static SelenideElement inventNameField = $x("(//table/tbody/tr/td)[1]");
-    }
-
-    public CreateChequePage chooseInventDemo(Integer inventNumber) {
+    public CreateChequePage chooseInventDemo(int inventNumber) {
         Table.inventNameField.click();
         $x(String.format("(//div[@class='Select-option'])[%s]", inventNumber)).click();
         return this;
