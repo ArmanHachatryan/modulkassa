@@ -29,7 +29,7 @@ public class DiscountUITest extends UserBaseUITest {
 
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .checkHasNoOneDiscount()
@@ -56,7 +56,7 @@ public class DiscountUITest extends UserBaseUITest {
 
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .clickAddDiscountButton()
@@ -89,7 +89,7 @@ public class DiscountUITest extends UserBaseUITest {
     public void successTwoDiscountCreateTest() throws InterruptedException {
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .checkHasNoOneDiscount()
@@ -128,7 +128,7 @@ public class DiscountUITest extends UserBaseUITest {
     public void successDiscountDeleteTest() throws InterruptedException {
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .clickAddDiscountButton()
@@ -170,7 +170,7 @@ public class DiscountUITest extends UserBaseUITest {
     public void successAllDiscountDeleteTest() throws InterruptedException {
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .clickAddDiscountButton()
@@ -206,7 +206,7 @@ public class DiscountUITest extends UserBaseUITest {
         String discountName = FakerUtil.generateDiscountName();
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopupIShopUnderControl()
+                .clickCloseButtonOnPopup()
                 .clickJoyRideCloseButton()
                 .clickDiscountsNavButton()
                 .checkHasNoOneDiscount()
