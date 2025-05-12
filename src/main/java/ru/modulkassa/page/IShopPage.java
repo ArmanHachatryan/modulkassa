@@ -8,9 +8,15 @@ import static com.codeborne.selenide.Selenide.$x;
 
 public class IShopPage extends DocumentPage{
 
-    private class Table {
+    private static class Table {
+
         private final static String column = "(//table/tbody/tr[%s]/td)[%s]";
         private final static String row = "//table/tbody/tr[%s]";
+    }
+
+    private static class ChequeLayer {
+
+        private final static SelenideElement checkInfo = $x("//div[@class='form_group_list fw-m mb8']");
     }
 
     public String getDocumentDate(Integer row) {
@@ -32,10 +38,6 @@ public class IShopPage extends DocumentPage{
     public IShopPage clickRowOnTable(Integer row) {
         $x(String.format(Table.row, row)).shouldBe(Condition.enabled).click();
         return this;
-    }
-
-    private class ChequeLayer {
-        private final static SelenideElement checkInfo = $x("//div[@class='form_group_list fw-m mb8']");
     }
 
     public String getDocumentTypeFromChequeLayer() {

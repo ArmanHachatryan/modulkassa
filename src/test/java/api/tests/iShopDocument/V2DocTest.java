@@ -60,7 +60,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 
     private void iShopCheckTest(CheckDocType docType) {
         String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
-        IShopDocument expected = ApiHelperUtil.sendCheckEPV2Doc(docType, association);
+        IShopDocument expected = ApiHelperUtil.sendIShopDocumentByEndPointV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
 
         IShopDocumentFullInfo actual = ApiHelperUtil
@@ -100,7 +100,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 
     private void iShopCheckCorrectionTest(CheckCorrectionDocType docType) {
         String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
-        IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
+        IShopDocument expected = ApiHelperUtil.sendIShopDocumentByEndPointV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
         IShopDocumentFullInfo actual = ApiHelperUtil
                 .getFirstIShopDocumentWaitForExpectedState(user, retailPoint, State.COMPLETED);

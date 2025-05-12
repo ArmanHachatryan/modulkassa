@@ -36,8 +36,13 @@ public class FakerUtil {
         return faker_en.internet().emailAddress();
     }
 
-    public static String generateRandomPhoneNumber() {
+    public static String generatePhoneNumber() {
         String prefix = faker_en.bool().bool() ? "+7" : "8";
+        String number = faker_en.number().digits(10);
+        return prefix + number;
+    }
+
+    public static String generatePhoneNumber(String prefix) {
         String number = faker_en.number().digits(10);
         return prefix + number;
     }
@@ -78,6 +83,9 @@ public class FakerUtil {
     public static Reason generateReason() {
         return generateRandomEnumValue(Reason.class);
     }
+    public static String generatePosition() {
+        return generateRandomEnumValue(ContragentRole.class).getRuName();
+    }
 
     // Генерация ИНН Юр. лица
     public static String generateRandomLegalInn() {
@@ -85,6 +93,15 @@ public class FakerUtil {
         String base = faker_ru.number().digits(9);
         int controlDigit = calculateControlDigit(base, weights);
         return base + controlDigit;
+    }
+
+    // Генерация ИНН Физ. лица
+    public static String generateRandomIndividualInn() {
+        String base = faker_ru.number().digits(10);
+        int controlDigit1 = calculateControlDigit(base, new int[]{7, 2, 4, 10, 3, 5, 9, 4, 6, 8});
+        String baseWithCd1 = base + controlDigit1;
+        int controlDigit2 = calculateControlDigit(baseWithCd1, new int[]{3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8});
+        return baseWithCd1 + controlDigit2;
     }
 
     // Подсчет контрольной цифры для ИНН
@@ -161,6 +178,19 @@ public class FakerUtil {
 
     public static String generateDiscountName() {
         return faker_ru.darkSouls().covenants() + " " + faker_ru.random().nextInt();
+    }
+
+    public static String generateContragentPassword() {
+        return faker_en.regexify("[0-9]{4}");
+    }
+
+    public static String generateKPP() {
+        int region = faker_ru.random().nextInt(99) + 1;
+        String regionStr = String.format("%02d", region);
+        int inspectorate = faker_ru.random().nextInt(99) + 1;
+        String inspStr = String.format("%02d", inspectorate);
+        String reason = "001";
+        return regionStr + inspStr + "00" + reason;
     }
 }
 

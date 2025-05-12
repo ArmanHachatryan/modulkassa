@@ -120,19 +120,28 @@ public class ApiHelperUtil {
         return iShopDocumentFullInfo;
     }
 
-    public static IShopDocument sendCheckEPV2Doc(CheckDocType docType, AssociationInfo association) {
-        IShopDocument check = DTOGeneratorUtil.getRandomCheckDTO();
-        check.setDocType(docType.name());
-        ApiClientService.sendDocumentEPV2Doc(association, check , SUCCESS);
-        logger.info(check.toString());
-        return check;
+    public static IShopDocument sendIShopDocumentByEndPointV2Doc(CheckDocType docType, AssociationInfo association) {
+        IShopDocument iShopDocument = DTOGeneratorUtil.getRandomCheckDTO();
+        iShopDocument.setDocType(docType.name());
+        return sendDocumentEPV2(iShopDocument, association);
     }
 
-    public static IShopDocument sendCheckCorrectionEPV2Doc(CheckCorrectionDocType docType, AssociationInfo association) {
-        IShopDocument check = DTOGeneratorUtil.getRandomCheckCorrectionDTO();
-        check.setDocType(docType.name());
-        ApiClientService.sendDocumentEPV2Doc(association, check , SUCCESS);
-        logger.info(check.toString());
-        return check;
+    public static IShopDocument sendIShopDocumentByEndPointV2Doc(CheckCorrectionDocType docType, AssociationInfo association) {
+        IShopDocument iShopDocument = DTOGeneratorUtil.getRandomCheckCorrectionDTO();
+        iShopDocument.setDocType(docType.name());
+        return sendDocumentEPV2(iShopDocument, association);
+    }
+
+    private static IShopDocument sendDocumentEPV2(IShopDocument iShopDocument, AssociationInfo association) {
+        ApiClientService.sendDocumentEPV2Doc(association, iShopDocument , SUCCESS).as(AfterSendIShopDocument.class);
+        logger.info(iShopDocument.toString());
+        return iShopDocument;
+    }
+
+    public static ContragentData getFirstContragent(User user, RetailPoint retailPoint) {
+        Contragents contragentsDTO = ApiClientService.getCatalogContragent(user, retailPoint, HttpStatus.SUCCESS )
+                .then().extract().as(Contragents.class);
+        logger.info(contragentsDTO.toString());
+        return contragentsDTO.getData().get(0);
     }
 }

@@ -65,5 +65,8 @@ public class AssertUtil {
         });
     }
 
+    public static boolean isUuid(String input) {
+        return input.matches("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$");
+    }
 
 }
