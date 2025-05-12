@@ -160,12 +160,6 @@ public class DiscountsPage extends BasePage {
         return this;
     }
 
-    public DiscountsPage clearFormData() {
-        CreateLayer.discountNameField.clear();
-        CreateLayer.discountSizeField.clear();
-        return this;
-    }
-
     public DiscountsPage clickChooseAllCheckBox() {
         Table.chooseAllCheckBox.shouldBe(Condition.interactable).click();
         return this;

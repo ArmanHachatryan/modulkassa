@@ -3,6 +3,7 @@ package ru.modulkassa.service;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import ru.modulkassa.common.constants.HttpStatus;
+import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.RetailPointType;
 import ru.modulkassa.common.constants.State;
 import ru.modulkassa.dto.request.*;
@@ -200,6 +201,18 @@ public class ApiClientService {
                 .when()
                 .post(BASE_URL + "/api/fn/v1/admin/retail-point/" + retailPoint.getId()
                         + "/document/" + remoteId + "/status/" + state.name())
+                .then()
+                .log().ifValidationFails()
+                .statusCode(status.getCode())
+                .extract().response();
+    }
+
+    public static Response getCatalogContragent(User user, RetailPoint retailPoint, HttpStatus status) {
+        return given()
+                .auth().basic(user.getEmail(), user.getPassword())
+                .when()
+                .get(BASE_URL + "/api/v1/retail-point/" + retailPoint.getId() +
+                        "/catalog/CONTRACTOR?sortField=name&sortDirection=asc&count=10")
                 .then()
                 .log().ifValidationFails()
                 .statusCode(status.getCode())

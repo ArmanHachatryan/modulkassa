@@ -76,7 +76,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 
     private void unSupportedCheckCorrectionTypeTest(CheckCorrectionDocType docType) {
         String slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
-        IShopDocument expected = ApiHelperUtil.sendCheckCorrectionEPV2Doc(docType, association);
+        IShopDocument expected = ApiHelperUtil.sendIShopDocumentByEndPointV2Doc(docType, association);
         ApiClientService.unblockSlotId(admin, slotId, SUCCESS);
 
         IShopDocumentFullInfo actual = ApiHelperUtil

@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ContragentRoles {
+public enum ContragentRole {
 
     CASHIER("Кассир"),
     CUSTOMER("Покупатель"),

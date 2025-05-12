@@ -72,7 +72,6 @@ public class DiscountUITest extends UserBaseUITest {
         discountsPage
                 .clickDiscountRaw(firstRaw)
                 .checkEditLayerTitle()
-                .clearFormData()
                 .inputDiscountName(discountName)
                 .inputDiscountSize(discountSize)
                 .clickSaveButton()

@@ -14,7 +14,7 @@ public class DTOGeneratorUtil {
         return User.builder()
                 .email(FakerUtil.generateRandomEmail())
                 .password(FakerUtil.generateRandomPassword())
-                .phone(FakerUtil.generateRandomPhoneNumber())
+                .phone(FakerUtil.generatePhoneNumber())
                 .userName(FakerUtil.generateRandomUserFullName())
                 .userCompanyName(FakerUtil.generateRandomCompanyName())
                 .build();
@@ -26,7 +26,7 @@ public class DTOGeneratorUtil {
                 .id(FakerUtil.generateRandomUUID())
                 .address(FakerUtil.generateRandomAddress())
                 .name(FakerUtil.generateRandomCompanyName())
-                .phone(FakerUtil.generateRandomPhoneNumber())
+                .phone(FakerUtil.generatePhoneNumber())
                 .settings(getRandomSettingsDTO())
                 .build();
     }
