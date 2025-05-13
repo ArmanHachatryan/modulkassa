@@ -20,7 +20,7 @@ import ru.modulkassa.util.DTOGeneratorUtil;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 
-/** Тестирование EP {{base_url}}/fn/v2/doc */
+/** Тестирование End Point {{base_url}}/fn/v2/doc */
 public class V2DocTest extends UserAdminBaseAPITest {
 
     protected RetailPoint retailPoint;
