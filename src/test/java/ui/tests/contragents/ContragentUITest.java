@@ -17,6 +17,7 @@ import ru.modulkassa.service.ApiClientService;
 import ru.modulkassa.util.ApiHelperUtil;
 import ru.modulkassa.util.AssertUtil;
 import ru.modulkassa.util.FakerUtil;
+import ru.modulkassa.util.HelperUtil;
 import ui.base.UserBaseUITest;
 
 import java.util.ArrayList;
@@ -128,7 +129,7 @@ public class ContragentUITest extends UserBaseUITest {
         ContragentData actualData = ApiHelperUtil.getFirstContragent(user, retailPoint);
 
         SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(AssertUtil.isUuid(actualData.getCode())).isTrue();
+            softly.assertThat(HelperUtil.isUuid(actualData.getCode())).isTrue();
             softly.assertThat(actualData.getName()).isEqualTo(cashierName);
             softly.assertThat(actualData.getPassword()).isEqualTo(password);
             softly.assertThat(actualData.getPosition()).isEqualTo(position);
