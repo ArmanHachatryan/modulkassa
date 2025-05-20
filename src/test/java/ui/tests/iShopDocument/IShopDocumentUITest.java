@@ -1,6 +1,7 @@
 package ui.tests.iShopDocument;
 
 import io.qameta.allure.Description;
+import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,9 +10,9 @@ import ru.modulkassa.dto.request.RetailPoint;
 import ru.modulkassa.page.CreateChequePage;
 import ru.modulkassa.page.IShopPage;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.service.ApiClientService;
-import ru.modulkassa.util.ApiHelperUtil;
-import ru.modulkassa.util.FakerUtil;
+import ru.modulkassa.util.ApiHandlerUtil;
+import ru.modulkassa.util.RandomObjectGeneratorUtil;
+import ru.modulkassa.util.RandomDataGeneratorUtil;
 import ui.base.UserAdminStandartBaseUITest;
 
 public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
@@ -23,8 +24,12 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
     @Description("Создание точки продаж и привязка ее к БФР с мгм 1.2")
     public void setUp() {
         super.setUp();
-        RetailPoint retailPoint = ApiHelperUtil.createDEMORetailPointFiscalServiceEnabled(user);
-        slotId = ApiHelperUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
+        RetailPoint retailPoint = RandomObjectGeneratorUtil.getRetailPoint();
+        retailPoint.getSettings()
+                .setFiscalServiceEnabled(true);
+
+        ApiHandlerUtil.createDemoRetailPoint(user, retailPoint);
+        slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
     }
 
     @Test
@@ -60,24 +65,23 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
                 .clickTabCreateCheque()
                 .clickCreateChequeButton()
                 .chooseCheckType(checkDocType)
-                .choosePaymentType(FakerUtil.generatePaymentType())
-                .choosePaymentMethod(FakerUtil.generatePaymentMethod())
-                .inputPhoneNumberOrEmail(FakerUtil.generateRandomEmail())
-                .inputCashierName(FakerUtil.generateRandomUserFullName())
-                .chooseTaxMode(FakerUtil.generateTaxMode())
-                .chooseInventDemo(FakerUtil.generateRandomIntegerBetween1_9())
+                .choosePaymentType(RandomDataGeneratorUtil.generatePaymentType())
+                .choosePaymentMethod(RandomDataGeneratorUtil.generatePaymentMethod())
+                .inputPhoneNumberOrEmail(RandomDataGeneratorUtil.generateEmail())
+                .inputCashierName(RandomDataGeneratorUtil.generateUserFullName())
+                .chooseTaxMode(RandomDataGeneratorUtil.generateTaxMode())
+                .chooseInventDemo(RandomDataGeneratorUtil.generateIntegerBetween1AND9())
                 .clickSaveButton()
                 .successCreatingChequeNotificationIsDisplayed();
 
-        ApiClientService.unblockSlotId(admin, slotId, HttpStatus.SUCCESS);
+        ApiHandlerUtil.unblockSlotId(admin, slotId);
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
         int firstRaw = 2;
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
-            softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkDocType.getRuCheckName());
-        });
+        Assertions.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
+        Assertions.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkDocType.getRuCheckName());
+
     }
 
     @Test
@@ -113,28 +117,27 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
                 .clickTabCreateCheque()
                 .clickCreateChequeButton()
                 .chooseCheckType(checkDocType)
-                .choosePaymentType(FakerUtil.generatePaymentType())
-                .choosePaymentMethod(FakerUtil.generatePaymentMethod())
-                .inputPhoneNumberOrEmail(FakerUtil.generateRandomEmail())
-                .inputCashierName(FakerUtil.generateRandomUserFullName())
-                .chooseTaxMode(FakerUtil.generateTaxMode())
-                .chooseInventDemo(FakerUtil.generateRandomIntegerBetween1_9())
+                .choosePaymentType(RandomDataGeneratorUtil.generatePaymentType())
+                .choosePaymentMethod(RandomDataGeneratorUtil.generatePaymentMethod())
+                .inputPhoneNumberOrEmail(RandomDataGeneratorUtil.generateEmail())
+                .inputCashierName(RandomDataGeneratorUtil.generateUserFullName())
+                .chooseTaxMode(RandomDataGeneratorUtil.generateTaxMode())
+                .chooseInventDemo(RandomDataGeneratorUtil.generateIntegerBetween1AND9())
                 .clickCheckCorrectionCheckbox()
-                .chooseReason(FakerUtil.generateReason())
-                .inputDocumentDate(FakerUtil.generateDocumentDate())
-                .inputDocumentNum(FakerUtil.generateRandomDocumentNum())
-                .inputFiscalSign(FakerUtil.generateRandomFiscalSign())
+                .chooseReason(RandomDataGeneratorUtil.generateReason())
+                .inputDocumentDate(RandomDataGeneratorUtil.generateDocumentDate())
+                .inputDocumentNum(RandomDataGeneratorUtil.generateDocumentNum())
+                .inputFiscalSign(RandomDataGeneratorUtil.generateFiscalSign())
                 .clickSaveButton()
                 .successCreatingChequeNotificationIsDisplayed();
 
-        ApiClientService.unblockSlotId(admin, slotId, HttpStatus.SUCCESS);
+        ApiHandlerUtil.unblockSlotId(admin, slotId);
         Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
         IShopPage iShopPage = chequePage.clickTabIShop();
 
         int firstRaw = 2;
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
-            softly.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkCorrectionDocType.getRuCheckName());
-        });
+        Assertions.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
+        Assertions.assertThat(iShopPage.getDocumentType(firstRaw))
+                .isEqualToIgnoringCase(checkCorrectionDocType.getRuCheckName());
     }
 }

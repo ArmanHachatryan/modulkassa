@@ -4,7 +4,7 @@ import io.qameta.allure.Description;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import ru.modulkassa.dto.request.User;
-import ru.modulkassa.util.ApiHelperUtil;
+import ru.modulkassa.util.ApiHandlerUtil;
 
 abstract public class UserBaseAPITest {
 
@@ -13,12 +13,12 @@ abstract public class UserBaseAPITest {
     @BeforeEach
     @Description("Создание аккаунта пользователя")
     public void setUp() {
-        user = ApiHelperUtil.createUser();
+        user = ApiHandlerUtil.createUser();
     }
 
     @AfterEach
     @Description("Удаление аккаунта пользователя")
     public void tearDown() {
-        ApiHelperUtil.deleteUser(user);
+        ApiHandlerUtil.deleteUser(user);
     }
 }

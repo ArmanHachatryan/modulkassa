@@ -3,12 +3,15 @@ package ru.modulkassa.service;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import ru.modulkassa.common.constants.HttpStatus;
-import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.RetailPointType;
 import ru.modulkassa.common.constants.State;
 import ru.modulkassa.dto.request.*;
+import ru.modulkassa.dto.request.atol.AtolCreds;
+import ru.modulkassa.dto.request.atol.DocumentAtolV5;
 import ru.modulkassa.dto.response.AssociationInfo;
+import ru.modulkassa.dto.response.atol.AtolToken;
 import ru.modulkassa.dto.response.PosUserInfo;
+import ru.modulkassa.util.RandomObjectGeneratorUtil;
 
 import static io.restassured.RestAssured.given;
 import static ru.modulkassa.common.Environment.BASE_URL;
@@ -113,7 +116,9 @@ public class ApiClientService {
         return given()
                 .auth().basic(admin.getEmail(), admin.getPassword())
                 .when()
-                .get(BASE_URL + "/api/v1/bfr-server/slot/?url=" + url +"&" + "fn=" + fn)
+                .queryParam("url", url)
+                .queryParam("fn", fn)
+                .get(BASE_URL + "/api/v1/bfr-server/slot/")
                 .then()
                 .log().ifValidationFails()
                 .statusCode(status.getCode())
@@ -153,7 +158,7 @@ public class ApiClientService {
                 .extract().response();
     }
 
-    public static Response sendDocumentEPV2Doc(AssociationInfo associationInfo, IShopDocument IShopDocument, HttpStatus status) {
+    public static Response createIShopDocumentByV2Doc(AssociationInfo associationInfo, IShopDocument IShopDocument, HttpStatus status) {
         return given()
                 .auth().basic(associationInfo.getUserName(), associationInfo.getPassword())
                 .contentType(ContentType.JSON)
@@ -166,16 +171,16 @@ public class ApiClientService {
                 .extract().response();
     }
 
-    public static Response getIShopDocs(User user, RetailPoint retailPoint, HttpStatus status) {
+    public static Response getIShopDocuments(User user, RetailPoint retailPoint, HttpStatus status) {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
-                .when()
-                .queryParam("start=0")
-                .queryParam("count=50")
-                .queryParam("q=")
-                .queryParam("sortField=checkoutDateTime")
-                .queryParam("sortDirection=desc")
                 .contentType(ContentType.JSON)
+                .when()
+                .queryParam("start", 0)
+                .queryParam("count", 50)
+                .queryParam("q")
+                .queryParam("sortField", "checkoutDateTime")
+                .queryParam("sortDirection", "desc")
                 .get(BASE_URL + "/api/fn/v1/retail-point/" + retailPoint.getId() + "/docs")
                 .then()
                 .log().ifValidationFails()
@@ -183,7 +188,7 @@ public class ApiClientService {
                 .extract().response();
     }
 
-    public static Response getIShopDocById(User user, RetailPoint retailPoint, String documentId, HttpStatus status) {
+    public static Response getIShopDocumntById(User user, RetailPoint retailPoint, String documentId, HttpStatus status) {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
                 .when()
@@ -211,11 +216,62 @@ public class ApiClientService {
         return given()
                 .auth().basic(user.getEmail(), user.getPassword())
                 .when()
-                .get(BASE_URL + "/api/v1/retail-point/" + retailPoint.getId() +
-                        "/catalog/CONTRACTOR?sortField=name&sortDirection=asc&count=10")
+                .queryParam("sortField", "name")
+                .queryParam("sortDirection", "asc")
+                .queryParam("count", 10)
+                .get(BASE_URL + "/api/v1/retail-point/" + retailPoint.getId() + "/catalog/CONTRACTOR")
                 .then()
                 .log().ifValidationFails()
                 .statusCode(status.getCode())
                 .extract().response();
+    }
+
+    public static Response getAtolV5Token(User user, HttpStatus status) {
+        AtolCreds atolCreds = RandomObjectGeneratorUtil.getAtolCreds(user);
+
+        return given()
+                .contentType(ContentType.JSON)
+                .when()
+                .body(atolCreds)
+                .post(BASE_URL + "/api/fn/possystem/v5/getToken")
+                .then()
+                .log()
+                .ifValidationFails()
+                .statusCode(status.getCode())
+                .extract()
+                .response();
+    }
+
+    public static Response createAtolV5Document(AtolToken atolToken, RetailPoint retailPoint,
+                                                String docType, DocumentAtolV5 documentAtolV5, HttpStatus status) {
+
+        return given()
+                .contentType(ContentType.JSON)
+                .when()
+                .body(documentAtolV5)
+                .queryParam("token", atolToken.getToken())
+                .post(BASE_URL + "/api/fn/possystem/v5/" + retailPoint.getId() + "/" + docType)
+                .then()
+                .log()
+                .ifValidationFails()
+                .statusCode(status.getCode())
+                .extract()
+                .response();
+    }
+
+    public static Response getAtolV5DocumentReport(RetailPoint retailPoint, String remoteId,
+                                                   AtolToken atolToken, HttpStatus status) {
+
+        return given()
+                .contentType(ContentType.JSON)
+                .when()
+                .queryParam("token", atolToken.getToken())
+                .get(BASE_URL + "/api/fn/possystem/v5/" + retailPoint.getId() + "/report/" + remoteId)
+                .then()
+                .log()
+                .ifValidationFails()
+                .statusCode(status.getCode())
+                .extract()
+                .response();
     }
 }

@@ -7,8 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.page.DiscountsPage;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.util.ApiHelperUtil;
-import ru.modulkassa.util.FakerUtil;
+import ru.modulkassa.util.ApiHandlerUtil;
+import ru.modulkassa.util.RandomDataGeneratorUtil;
 import ui.base.UserBaseUITest;
 
 public class DiscountUITest extends UserBaseUITest {
@@ -18,14 +18,14 @@ public class DiscountUITest extends UserBaseUITest {
     @Description("Создание точки продаж")
     public void setUp() {
         super.setUp();
-        ApiHelperUtil.createBlankRetailPoint(user);
+        ApiHandlerUtil.createBlankRetailPoint(user);
     }
 
     @Test
     @Description("Успешное создание первой скидки")
     public void successDiscountCreateTest(){
-        String discountName = FakerUtil.generateDiscountName();
-        String discountSize = FakerUtil.generateStringDiscountSize();
+        String discountName = RandomDataGeneratorUtil.generateDiscountName();
+        String discountSize = RandomDataGeneratorUtil.generateDiscountSize();
 
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
@@ -42,18 +42,17 @@ public class DiscountUITest extends UserBaseUITest {
                 .checkCounter(1);
 
         int firstRaw = 1;
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isNotNull().isNotEmpty();
-            softly.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
-            softly.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
-        });
+        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isNotNull().isNotEmpty();
+        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
+        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
+
     }
 
     @Test
     @Description("Успешное редактирование скидки")
     public void successDiscountEditTest() {
-        String discountName = FakerUtil.generateDiscountName();
-        String discountSize = FakerUtil.generateStringDiscountSize();
+        String discountName = RandomDataGeneratorUtil.generateDiscountName();
+        String discountSize = RandomDataGeneratorUtil.generateDiscountSize();
 
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
@@ -62,8 +61,8 @@ public class DiscountUITest extends UserBaseUITest {
                 .clickDiscountsNavButton()
                 .clickAddDiscountButton()
                 .titleOnLayerIsDisplayed()
-                .inputDiscountName(FakerUtil.generateDiscountName())
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
+                .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                 .clickSaveButton();
 
         int firstRaw = 1;
@@ -77,11 +76,9 @@ public class DiscountUITest extends UserBaseUITest {
                 .clickSaveButton()
                 .checkEditNotificationIsDisplayed();
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isEqualTo(discountCode);
-            softly.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
-            softly.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
-        });
+        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isEqualTo(discountCode);
+        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
+        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
     }
 
     @Test
@@ -98,8 +95,8 @@ public class DiscountUITest extends UserBaseUITest {
             discountsPage
                     .clickAddDiscountButton()
                     .titleOnLayerIsDisplayed()
-                    .inputDiscountName(FakerUtil.generateDiscountName())
-                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
+                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                     .clickSaveButton();
 
             Thread.sleep(1000);
@@ -110,14 +107,13 @@ public class DiscountUITest extends UserBaseUITest {
 
         int firstRaw = 1;
         int secondRaw = 2;
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(discountsPage.getDiscountNameFromRow(firstRaw))
+        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw))
                     .isNotEqualTo(discountsPage.getDiscountNameFromRow(secondRaw));
-            softly.assertThat(discountsPage.getDiscountSizeFromRow(secondRaw))
+        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(secondRaw))
                     .isNotEqualTo(discountsPage.getDiscountSizeFromRow(firstRaw));
-            softly.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw))
+        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw))
                     .isNotEqualTo(discountsPage.getDiscountCodeFromRow(secondRaw));
-        });
+
     }
 
     @Test
@@ -133,8 +129,8 @@ public class DiscountUITest extends UserBaseUITest {
             discountsPage
                     .clickAddDiscountButton()
                     .titleOnLayerIsDisplayed()
-                    .inputDiscountName(FakerUtil.generateDiscountName())
-                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
+                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                     .clickSaveButton();
 
             Thread.sleep(1000);
@@ -168,8 +164,8 @@ public class DiscountUITest extends UserBaseUITest {
             discountsPage
                     .clickAddDiscountButton()
                     .titleOnLayerIsDisplayed()
-                    .inputDiscountName(FakerUtil.generateDiscountName())
-                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
+                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                     .clickSaveButton();
 
             Thread.sleep(1000);
@@ -187,7 +183,7 @@ public class DiscountUITest extends UserBaseUITest {
     @Test
     @Description("Поиск скидки по наименованию")
     public void searchDiscountTest() throws InterruptedException {
-        String discountName = FakerUtil.generateDiscountName();
+        String discountName = RandomDataGeneratorUtil.generateDiscountName();
         DiscountsPage discountsPage = new SignInPage()
                 .logIn(user.getEmail(), user.getPassword())
                 .clickCloseButtonOnPopup()
@@ -196,7 +192,7 @@ public class DiscountUITest extends UserBaseUITest {
                 .clickAddDiscountButton()
                 .titleOnLayerIsDisplayed()
                 .inputDiscountName(discountName)
-                .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                 .clickSaveButton();
 
         Thread.sleep(1000);
@@ -205,8 +201,8 @@ public class DiscountUITest extends UserBaseUITest {
             discountsPage
                     .clickAddDiscountButton()
                     .titleOnLayerIsDisplayed()
-                    .inputDiscountName(FakerUtil.generateDiscountName())
-                    .inputDiscountSize(FakerUtil.generateStringDiscountSize())
+                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
+                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
                     .clickSaveButton();
 
             Thread.sleep(1000);

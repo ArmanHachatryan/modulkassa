@@ -7,10 +7,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TaxMode {
 
-    COMMON("ОСН"),
-    SIMPLIFIED("УСН Доходы"),
-    SIMPLIFIED_WITH_EXPENSE("УСН Доход минус расход"),
-    PATENT("ПСН");
+    COMMON("ОСН", "osn"),
+    SIMPLIFIED("УСН Доходы", "usn_income"),
+    SIMPLIFIED_WITH_EXPENSE("УСН Доход минус расход", "usn_income_outcome"),
+    PATENT("ПСН", "patent");
 
     private final String ruName;
+    private final String atol;
 }

@@ -148,7 +148,7 @@ public class ContragentPage extends BasePage {
     public ContragentPage chooseContragentRole(ContragentRole... contragentRoles) {
         Arrays.stream(contragentRoles)
                 .map(x -> $x(String.format(AddForm.rolesCheckBox, x.getRuName())))
-                .forEach(SelenideElement::click);
+                .forEach(x -> x.shouldBe(Condition.interactable).click());
         return this;
     }
 
