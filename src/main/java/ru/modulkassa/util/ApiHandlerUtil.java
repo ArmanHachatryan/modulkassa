@@ -151,25 +151,13 @@ public class ApiHandlerUtil {
         return iShopDocument;
     }
 
-    public static IShopDocument createIShopDocumentByV2Doc(CheckDocType docType, AssociationInfo association) {
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        iShopDocument.setDocType(docType.name());
-        return createIShopDocumentByV2Doc(iShopDocument, association);
-    }
-
-    public static IShopDocument createIShopDocumentByV2Doc(CheckCorrectionDocType docType, AssociationInfo association) {
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentCheckCorrection();
-        iShopDocument.setDocType(docType.name());
-        return createIShopDocumentByV2Doc(iShopDocument, association);
-    }
-
-    public static IShopDocument createIShopDocumentByV2Doc(IShopDocument iShopDocument, AssociationInfo association) {
-        ApiClientService
+    public static AfterSendIShopDocument createIShopDocumentByV2Doc(IShopDocument iShopDocument, AssociationInfo association) {
+        AfterSendIShopDocument response = ApiClientService
                 .createIShopDocumentByV2Doc(association, iShopDocument , SUCCESS)
                 .as(AfterSendIShopDocument.class);
 
         logger.info(iShopDocument.toString());
-        return iShopDocument;
+        return response;
     }
 
     public static void changeIShopDocumentFiscalState(User admin, RetailPoint retailPoint,
@@ -189,16 +177,16 @@ public class ApiHandlerUtil {
     }
 
     public static ContragentData getFirstContragent(User user, RetailPoint retailPoint) {
-        Contragents contragentsDTO = ApiClientService.getCatalogContragent(user, retailPoint, HttpStatus.SUCCESS )
+        Contragents response = ApiClientService.getCatalogContragent(user, retailPoint, HttpStatus.SUCCESS )
                 .then().extract().as(Contragents.class);
-        logger.info(contragentsDTO.toString());
-        return contragentsDTO.getData().get(0);
+        logger.info(response.toString());
+        return response.getData().get(0);
     }
 
     public static AtolToken getTokenAtolV5(User user) {
-        AtolToken atolToken = ApiClientService.getAtolV5Token(user, SUCCESS).as(AtolToken.class);
-        logger.info(atolToken.toString());
-        return atolToken;
+        AtolToken response = ApiClientService.getAtolV5Token(user, SUCCESS).as(AtolToken.class);
+        logger.info(response.toString());
+        return response;
     }
 
     public static AfterSendAtolDocument createAtolV5Document(AtolToken atolToken, RetailPoint retailPoint,

@@ -62,17 +62,19 @@ public class V2DocTest extends UserAdminBaseAPITest {
     private void iShopCheckTest(CheckDocType docType) {
         KKM kkm = KKM.BFR_1_05;
         String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
-        IShopDocument expected = ApiHandlerUtil.createIShopDocumentByV2Doc(docType, association);
+        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
+        iShopDocument.setDocType(docType.name());
+        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
         ApiHandlerUtil.unblockSlotId(admin, slotId);
 
         IShopDocumentFiscalled actual = ApiHandlerUtil
                 .getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
 
-        iShopDocumentRootAsserts(actual, expected);
-        iShopDocumentPositionsAsserts(actual, expected);
-        iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
-        iShopDocumentStatusAsserts(actual, expected);
-        iShopDocumentPaymentsAsserts(actual, expected);
+        iShopDocumentRootAsserts(actual, iShopDocument);
+        iShopDocumentPositionsAsserts(actual, iShopDocument);
+        iShopDocumentFiscalInfoAsserts(actual, iShopDocument, docType.getFiscalName(), kkm);
+        iShopDocumentStatusAsserts(actual, iShopDocument);
+        iShopDocumentPaymentsAsserts(actual, iShopDocument);
         iShopOfdReceiptAssert(actual);
     }
 
@@ -103,22 +105,25 @@ public class V2DocTest extends UserAdminBaseAPITest {
     private void iShopCheckTest(CheckCorrectionDocType docType) {
         KKM kkm = KKM.BFR_1_2;
         String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
-        IShopDocument expected = ApiHandlerUtil.createIShopDocumentByV2Doc(docType, association);
+
+        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
+        iShopDocument.setDocType(docType.name());
+        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
         ApiHandlerUtil.unblockSlotId(admin, slotId);
         IShopDocumentFiscalled actual = ApiHandlerUtil
                 .getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
 
-        iShopDocumentRootAsserts(actual, expected);
-        iShopDocumentPositionsAsserts(actual, expected);
-        iShopDocumentFiscalInfoAsserts(actual, expected, docType.getFiscalName(), kkm);
-        iShopDocumentStatusAsserts(actual, expected);
+        iShopDocumentRootAsserts(actual, iShopDocument);
+        iShopDocumentPositionsAsserts(actual, iShopDocument);
+        iShopDocumentFiscalInfoAsserts(actual, iShopDocument, docType.getFiscalName(), kkm);
+        iShopDocumentStatusAsserts(actual, iShopDocument);
     }
 
     @Test
     @Description("Успешное создание чека коррекци, если в теле correctionInfo documentNum:null и reason:'INDEPENDENT'")
     public void documentNumCanBeNullIfReasonIndependentTest() {
         String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentCheckCorrection();
+        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
         iShopDocument.getCorrectionInfo().setDocumentNum(null);
         iShopDocument.getCorrectionInfo().setReason(Reason.INDEPENDENT.name());
 
@@ -133,7 +138,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
     @Test
     @Description("Нельзя создать чек коррекции, если в теле correctionInfo documentNum:null и reason:'BY_ORDER'")
     public void documentNumCantBeNullIfReasonByOrderTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheckCorrection();
+        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
         document.getCorrectionInfo().setDocumentNum(null);
         document.getCorrectionInfo().setReason(Reason.BY_ORDER.name());
         DocumentNumNullError response = ApiHandlerUtil.createBadIShopDocument(document, association);

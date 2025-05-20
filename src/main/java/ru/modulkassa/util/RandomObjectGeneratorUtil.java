@@ -101,7 +101,7 @@ public class RandomObjectGeneratorUtil {
                 .build();
     }
 
-    public static IShopDocument getAPIIShopDocumentCheckCorrection() {
+    public static IShopDocument getAPIIShopDocumentChequeCorrection() {
         String docType = RandomDataGeneratorUtil.generateEnumValue(CheckCorrectionDocType.class).name();
 
         IShopDocument IShopDocument = getAPIIShopDocumentCheque();

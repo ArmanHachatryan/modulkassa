@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static ru.modulkassa.util.RandomObjectGeneratorUtil.getAPIIShopDocumentCheckCorrection;
+import static ru.modulkassa.util.RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection;
 import static ru.modulkassa.util.RandomObjectGeneratorUtil.getAPIIShopDocumentCheque;
 
 public class RandomDataGeneratorUtil {
@@ -212,7 +212,7 @@ public class RandomDataGeneratorUtil {
     }
 
     public static IShopDocument generateIShopDocument() {
-        return RandomDataGeneratorUtil.generateBoolean() ? getAPIIShopDocumentCheque() : getAPIIShopDocumentCheckCorrection();
+        return RandomDataGeneratorUtil.generateBoolean() ? getAPIIShopDocumentCheque() : getAPIIShopDocumentChequeCorrection();
     }
 
     /* Дата и время в формате "dd.mm.yyyy hh.mm.ss" */

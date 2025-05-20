@@ -73,7 +73,9 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 
     private void unSupportedCheckCorrectionTypeTest(CheckCorrectionDocType docType) {
         String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_05);
-        IShopDocument expected = ApiHandlerUtil.createIShopDocumentByV2Doc(docType, association);
+        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
+        iShopDocument.setDocType(docType.name());
+        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
         ApiHandlerUtil.unblockSlotId(admin, slotId);
 
         IShopDocumentFiscalled actual = ApiHandlerUtil
@@ -84,8 +86,8 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
         Assertions.assertThat(actual.getStatus().getFailureInfo().getMessage()).isEqualTo(message);
         Assertions.assertThat(actual.getStatus().getMessage()).isEqualTo(message);
         Assertions.assertThat(actual.getStatus().getFiscalInfo()).isNull();
-        iShopDocumentRootAsserts(actual, expected);
-        iShopDocumentPositionsAsserts(actual, expected);
-        iShopDocumentPaymentsAsserts(actual, expected);
+        iShopDocumentRootAsserts(actual, iShopDocument);
+        iShopDocumentPositionsAsserts(actual, iShopDocument);
+        iShopDocumentPaymentsAsserts(actual, iShopDocument);
     }
 }
