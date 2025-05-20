@@ -3,26 +3,20 @@ package ui.tests.contragents;
 import io.qameta.allure.Description;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
-import org.checkerframework.checker.units.qual.A;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.common.constants.ContragentRole;
-import ru.modulkassa.common.constants.HttpStatus;
 import ru.modulkassa.dto.request.RetailPoint;
 import ru.modulkassa.dto.response.ContragentData;
-import ru.modulkassa.dto.response.Contragents;
 import ru.modulkassa.page.ContragentPage;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.service.ApiClientService;
-import ru.modulkassa.util.ApiHelperUtil;
-import ru.modulkassa.util.AssertUtil;
-import ru.modulkassa.util.FakerUtil;
+import ru.modulkassa.util.ApiHandlerUtil;
+import ru.modulkassa.util.RandomDataGeneratorUtil;
 import ru.modulkassa.util.HelperUtil;
 import ui.base.UserBaseUITest;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 public class ContragentUITest extends UserBaseUITest {
 
@@ -33,7 +27,7 @@ public class ContragentUITest extends UserBaseUITest {
     @Description("Создание точки продаж")
     public void setUp() {
         super.setUp();
-        retailPoint = ApiHelperUtil.createBlankRetailPoint(user);
+        retailPoint = ApiHandlerUtil.createBlankRetailPoint(user);
     }
 
     @Test
@@ -87,13 +81,13 @@ public class ContragentUITest extends UserBaseUITest {
     @Test
     @Description("Создание контрагента с выбором всех ролей и заполнением всех доступных полей")
     public void createContragentsTest() {
-        String cashierName = FakerUtil.generateRandomUserFullName();
-        String password = FakerUtil.generateContragentPassword();
-        String position = FakerUtil.generatePosition();
-        String inn = FakerUtil.generateRandomIndividualInn();
-        String kpp = FakerUtil.generateKPP();
-        String address = FakerUtil.generateRandomAddress();
-        String phone = FakerUtil.generatePhoneNumber("8");
+        String cashierName = RandomDataGeneratorUtil.generateUserFullName();
+        String password = RandomDataGeneratorUtil.generateContragentPassword();
+        String position = RandomDataGeneratorUtil.generatePosition();
+        String inn = RandomDataGeneratorUtil.generateIndividualInn();
+        String kpp = RandomDataGeneratorUtil.generateKPP();
+        String address = RandomDataGeneratorUtil.generateAddress();
+        String phone = RandomDataGeneratorUtil.generateNumber("8");
 
         ArrayList<String> listRoles = new ArrayList<>();
         Collections.addAll(listRoles, ContragentRole.CASHIER.name(), ContragentRole.CUSTOMER.name(),
@@ -111,9 +105,9 @@ public class ContragentUITest extends UserBaseUITest {
                 .clickAddContragentButton()
                 .closeJoyride()
                 .chooseContragentRole(
-                        ContragentRole.CASHIER, ContragentRole.CUSTOMER, ContragentRole.EMPLOYEE,
-                        ContragentRole.ADMINISTRATOR, ContragentRole.SERVICE_PROVIDER, ContragentRole.PROVIDER
-                )
+                        ContragentRole.ADMINISTRATOR, ContragentRole.EMPLOYEE,
+                        ContragentRole.PROVIDER, ContragentRole.CASHIER,
+                        ContragentRole.CUSTOMER, ContragentRole.SERVICE_PROVIDER)
                 .checkAddLayerText()
                 .inputNameField(cashierName)
                 .inputPasswordField(password)
@@ -126,18 +120,16 @@ public class ContragentUITest extends UserBaseUITest {
                 .checkNotificationAfterAddContragent()
                 .checkCounter(1);
 
-        ContragentData actualData = ApiHelperUtil.getFirstContragent(user, retailPoint);
+        ContragentData actualData = ApiHandlerUtil.getFirstContragent(user, retailPoint);
 
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(HelperUtil.isUuid(actualData.getCode())).isTrue();
-            softly.assertThat(actualData.getName()).isEqualTo(cashierName);
-            softly.assertThat(actualData.getPassword()).isEqualTo(password);
-            softly.assertThat(actualData.getPosition()).isEqualTo(position);
-            softly.assertThat(actualData.getInn()).isEqualTo(inn);
-            softly.assertThat(actualData.getKpp()).isEqualTo(kpp);
-            softly.assertThat(actualData.getAddress()).isEqualTo(address);
-            softly.assertThat(actualData.getPhone()).isEqualTo(phone);
-            softly.assertThat(actualData.getRoles()).isEqualTo(listRoles);
-        });
+        Assertions.assertThat(HelperUtil.isGuid(actualData.getCode())).isTrue();
+        Assertions.assertThat(actualData.getName()).isEqualTo(cashierName);
+        Assertions.assertThat(actualData.getPassword()).isEqualTo(password);
+        Assertions.assertThat(actualData.getPosition()).isEqualTo(position);
+        Assertions.assertThat(actualData.getInn()).isEqualTo(inn);
+        Assertions.assertThat(actualData.getKpp()).isEqualTo(kpp);
+        Assertions.assertThat(actualData.getAddress()).isEqualTo(address);
+        Assertions.assertThat(actualData.getPhone()).isEqualTo(phone);
+        Assertions.assertThat(actualData.getRoles()).isEqualTo(listRoles);
     }
 }

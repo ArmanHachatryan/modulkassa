@@ -2,7 +2,7 @@ package ui.base;
 
 import io.qameta.allure.Description;
 import org.junit.jupiter.api.BeforeEach;
-import ru.modulkassa.util.ApiHelperUtil;
+import ru.modulkassa.util.ApiHandlerUtil;
 
 abstract public class UserAdminStandartBaseUITest extends UserAdminBaseUITest {
 
@@ -11,6 +11,6 @@ abstract public class UserAdminStandartBaseUITest extends UserAdminBaseUITest {
     @Description("Присвоение пользователю тарифа Стандарт")
     public void setUp() {
         super.setUp();
-        ApiHelperUtil.giveUserTariffStandart(user, admin);
+        ApiHandlerUtil.giveUserTariffStandart(user, admin);
     }
 }

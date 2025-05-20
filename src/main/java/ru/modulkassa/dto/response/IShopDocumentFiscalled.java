@@ -14,7 +14,7 @@ import java.util.ArrayList;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class IShopDocumentFullInfo {
+public class IShopDocumentFiscalled {
 
     private String id;
     private String creationDateTime;
