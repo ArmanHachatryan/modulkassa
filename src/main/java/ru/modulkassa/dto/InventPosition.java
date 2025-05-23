@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ru.modulkassa.dto.request.AgentInfo;
+import ru.modulkassa.dto.request.SupplierInfo;
 
 @Data
 @Builder
@@ -20,4 +22,6 @@ public class InventPosition {
     private String paymentObject;
     private String paymentMethod;
     private Double discSum;
+    private AgentInfo agentInfo;
+    private SupplierInfo supplierInfo;
 }

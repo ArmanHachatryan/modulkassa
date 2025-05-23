@@ -169,8 +169,7 @@ public class RandomDataGeneratorUtil {
 
     public static Double generatePrice() {
         String priceStr = faker_ru.commerce().price().replace(',', '.');
-        BigDecimal price = new BigDecimal(priceStr);
-        return price.setScale(2, RoundingMode.HALF_UP).doubleValue();
+        return HelperUtil.round(Double.parseDouble(priceStr), 2);
     }
 
     public static Double generateWholeQuantity() {
@@ -239,6 +238,10 @@ public class RandomDataGeneratorUtil {
 
     public static String generateVatForAtol() {
         return generateEnumValue(VatTag.class).getAtol();
+    }
+
+    public static String generateAgentType() {
+        return generateEnumValue(AgentType.class).name().toLowerCase();
     }
 }
 

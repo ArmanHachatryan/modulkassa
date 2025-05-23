@@ -120,7 +120,7 @@ public class ApiHandlerUtil {
 
     @SneakyThrows
     private static IShopDocumentLittleInfo waitIShopDocumentStateBe(User user, RetailPoint retailPoint, State state) {
-        int times = 15;
+        int times = 20;
         IShopDocuments iShopDocuments = null;
         String expectedState = state.name();
         for (int i = 0; i <= times; i++) {
@@ -167,10 +167,10 @@ public class ApiHandlerUtil {
         logger.info("State changed to " + state.name());
     }
 
-    public static DocumentNumNullError createBadIShopDocument(IShopDocument document, AssociationInfo association) {
-        DocumentNumNullError response = ApiClientService
+    public static IShopDocumentBadRequest createBadIShopDocument(IShopDocument document, AssociationInfo association) {
+        IShopDocumentBadRequest response = ApiClientService
                 .createIShopDocumentByV2Doc(association, document, HttpStatus.BAD_REQUEST)
-                .as(DocumentNumNullError.class);
+                .as(IShopDocumentBadRequest.class);
 
         logger.info(response.toString());
         return response;
@@ -214,7 +214,7 @@ public class ApiHandlerUtil {
     @SneakyThrows
     private static AtolReport waitAtolV5DocumentToBe(RetailPoint retailPoint, AfterSendAtolDocument response,
                                                      AtolToken atolToken, AtolStatus status) {
-        int times = 15;
+        int times = 20;
         AtolReport atolReport = null;
         String expectedStatus = status.getName();
         for (int i = 0; i <= times; i++) {

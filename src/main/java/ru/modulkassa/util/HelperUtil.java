@@ -1,11 +1,13 @@
 package ru.modulkassa.util;
 
 import org.assertj.core.api.Assertions;
+import ru.modulkassa.common.constants.HttpStatus;
 import ru.modulkassa.common.constants.KKM;
 import ru.modulkassa.common.constants.TextMessage;
 import ru.modulkassa.dto.InventPosition;
 import ru.modulkassa.dto.request.IShopDocument;
 import ru.modulkassa.dto.response.FiscalInfo;
+import ru.modulkassa.dto.response.IShopDocumentBadRequest;
 import ru.modulkassa.dto.response.IShopDocumentFiscalled;
 import ru.modulkassa.dto.response.Status;
 
@@ -70,6 +72,13 @@ public class HelperUtil {
 
     public static void iShopDocumentPaymentsAsserts(IShopDocumentFiscalled actual, IShopDocument expected) {
         Assertions.assertThat(actual.getPayments()).isEqualTo(expected.getMoneyPositions());
+    }
+
+    public static void apiV2DocIShopDocumentBadRequestAsserts(IShopDocumentBadRequest response) {
+        Assertions.assertThat(HelperUtil.isValidTimestampFormat(response.getTimestamp())).isTrue();
+        Assertions.assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.getCode());
+        Assertions.assertThat(response.getError()).isEqualTo(HttpStatus.BAD_REQUEST.getName());
+        Assertions.assertThat(response.getPath()).isEqualTo("/fn/v2/doc");
     }
 
     public static final Comparator<InventPosition> COMPARATOR = Comparator

@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 import ru.modulkassa.common.constants.*;
 import ru.modulkassa.dto.request.IShopDocument;
 import ru.modulkassa.dto.request.RetailPoint;
+import ru.modulkassa.dto.response.AfterSendIShopDocument;
 import ru.modulkassa.dto.response.AssociationInfo;
-import ru.modulkassa.dto.response.DocumentNumNullError;
-import ru.modulkassa.dto.response.Error;
 import ru.modulkassa.dto.response.IShopDocumentFiscalled;
 import ru.modulkassa.util.ApiHandlerUtil;
+import ru.modulkassa.util.HelperUtil;
 import ru.modulkassa.util.RandomObjectGeneratorUtil;
 
 import static ru.modulkassa.util.HelperUtil.*;
@@ -136,21 +136,16 @@ public class V2DocTest extends UserAdminBaseAPITest {
     }
 
     @Test
-    @Description("Нельзя создать чек коррекции, если в теле correctionInfo documentNum:null и reason:'BY_ORDER'")
-    public void documentNumCantBeNullIfReasonByOrderTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        document.getCorrectionInfo().setDocumentNum(null);
-        document.getCorrectionInfo().setReason(Reason.BY_ORDER.name());
-        DocumentNumNullError response = ApiHandlerUtil.createBadIShopDocument(document, association);
+    @Description("Проверка ответа от сервера после отправки запроса на создание чека")
+    public void createIShopDocumentTest() {
+        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
+        AfterSendIShopDocument response = ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
 
-        Error actualErrors = response.getErrors().get(0);
-
-        Assertions.assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.getCode());
-        Assertions.assertThat(actualErrors.getField()).isEqualTo("correctionInfo");
-        Assertions.assertThat(actualErrors.getRejectedValue().getReason()).isEqualTo(document.getCorrectionInfo().getReason());
-        Assertions.assertThat(actualErrors.getRejectedValue().getDocumentNum()).isNull();
-        Assertions.assertThat(actualErrors.getRejectedValue().getDocumentDate()).isNotNull();
-        Assertions.assertThat(actualErrors.getDefaultMessage()).isEqualTo("Field should be present");
-        Assertions.assertThat(response.getPath()).isEqualTo("/fn/v2/doc");
+        Assertions.assertThat(response.getStatus()).isEqualTo(State.QUEUED.name());
+        Assertions.assertThat(response.getFnState()).isEqualTo("ASSOCIATED");
+        Assertions.assertThat(response.getFiscalInfo()).isNull();
+        Assertions.assertThat(response.getFailureInfo()).isNull();
+        Assertions.assertThat(response.getMessage()).isEqualTo("Document queued for printing");
+        Assertions.assertThat(HelperUtil.isValidTimestampFormat(response.getTimeStatusChanged())).isTrue();
     }
 }

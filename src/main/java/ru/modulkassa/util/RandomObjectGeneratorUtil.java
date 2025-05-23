@@ -134,6 +134,8 @@ public class RandomObjectGeneratorUtil {
                 .vatTag(RandomDataGeneratorUtil.generateEnumValue(VatTag.class).getValue())
                 .paymentObject(RandomDataGeneratorUtil.generateEnumValue(PaymentObject.class).name())
                 .paymentMethod(RandomDataGeneratorUtil.generatePaymentMethod().name())
+                .agentInfo(null)
+                .supplierInfo(null)
                 .build();
     }
 
@@ -251,6 +253,21 @@ public class RandomObjectGeneratorUtil {
         return Payment.builder()
                 .type(RandomDataGeneratorUtil.generatePaymentsTypeForAtol())
                 .sum(RandomDataGeneratorUtil.generatePrice())
+                .build();
+    }
+
+    public static AgentInfo getAgentInfo() {
+        ArrayList<String> types = new ArrayList<>(List.of(RandomDataGeneratorUtil.generateAgentType()));
+
+        return AgentInfo.builder()
+                .types(types)
+                .build();
+    }
+
+    public static SupplierInfo getSupplierInfo() {
+        return SupplierInfo.builder()
+                .inn(RandomDataGeneratorUtil.generateIndividualInn())
+                .name(RandomDataGeneratorUtil.generateCompanyName())
                 .build();
     }
 }
