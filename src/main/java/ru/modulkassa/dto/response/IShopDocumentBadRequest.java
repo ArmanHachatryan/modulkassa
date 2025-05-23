@@ -11,12 +11,13 @@ import java.util.ArrayList;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class DocumentNumNullError {
+public class IShopDocumentBadRequest {
 
     private String timestamp;
     private Integer status;
     private String error;
     private ArrayList<Error> errors;
     private String message;
+    private String code;
     private String path;
 }
