@@ -22,20 +22,41 @@
     E:\Repositories\ui-mk-tests\build\reports\allure-report\allureReport).
     Или allureServe для запуска отчета в браузере (не забывать остановаливать процесс когда он не нужен)
 
+    resources/junit-platform.properties - настройки парарельности запуска тестов
+    resources/logback.xml - настройка вывода логов
+
 ***
 
-### Дополнительные настройки
+### Дополнительные настройки IDEA для работы
 
-    Установить Lombok:
+    Установить Lombok и включить его:
         File -> Settings -> Plugins.
         Найти плагин Lombok и установите его
         Перезапустите IDEA
-    Включить обработку аннотаций:
-        File -> Settings -> Build, Execution, Deployment -> Compiler -> Annotation Processors.
-        Включить опцию Enable annotation processing.
+        Включить обработку аннотаций:
+            File -> Settings -> Build, Execution, Deployment -> Compiler -> Annotation Processors.
+            Включить опцию Enable annotation processing.
 
-    resources/junit-platform.properties - настройки парарельности запуска тестов
-    resources/logback.xml - настройка вывода логов
+    Настроить автоформатирование кода: 
+        Включить замену * при импортах на классы:
+            File -> Settings -> Editor -> Code Style -> Java -> вкладка Imports
+                - Class count to use import with '*': -> 500
+                - Names count to use static import with '*': -> 500
+
+        Включаем табы вместо пробелов:
+            File -> Settings -> Editor -> Code Style -> Java
+                - Use tab character
+                - Tab and indent size = 4
+
+        Автоформатирование и оптимизация при сохранении:
+            Settings -> Tools -> Actions on Save
+                - Reformat code
+                - Optimize imports
+
+        Удаление неиспользуемых импортов:
+            Settings -> Editor -> General -> Auto Import
+                - Optimize imports on the fly
+                - Add unambiguous imports on the fly
 
 ***
 

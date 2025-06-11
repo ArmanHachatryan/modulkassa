@@ -7,12 +7,12 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ContragentRole {
 
-    CASHIER("Кассир"),
-    CUSTOMER("Покупатель"),
-    EMPLOYEE("Сотрудник"),
-    ADMINISTRATOR("Администратор"),
-    SERVICE_PROVIDER("Поставщик услуг"),
-    PROVIDER("Поставщик");
+	CASHIER("Кассир"),
+	CUSTOMER("Покупатель"),
+	EMPLOYEE("Сотрудник"),
+	ADMINISTRATOR("Администратор"),
+	SERVICE_PROVIDER("Поставщик услуг"),
+	PROVIDER("Поставщик");
 
-    private final String ruName;
+	private final String ruName;
 }

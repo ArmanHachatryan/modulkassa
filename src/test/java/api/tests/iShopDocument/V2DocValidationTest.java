@@ -2,212 +2,222 @@ package api.tests.iShopDocument;
 
 import api.base.UserAdminBaseAPITest;
 import io.qameta.allure.Description;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.common.constants.*;
-import ru.modulkassa.dto.InventPosition;
-import ru.modulkassa.dto.MoneyPosition;
-import ru.modulkassa.dto.request.IShopDocument;
-import ru.modulkassa.dto.request.RetailPoint;
-import ru.modulkassa.dto.request.SupplierInfo;
-import ru.modulkassa.dto.response.AssociationInfo;
-import ru.modulkassa.dto.response.IShopDocumentBadRequest;
-import ru.modulkassa.dto.response.Error;
-import ru.modulkassa.util.ApiHandlerUtil;
-import ru.modulkassa.util.HelperUtil;
-import ru.modulkassa.util.RandomDataGeneratorUtil;
-import ru.modulkassa.util.RandomObjectGeneratorUtil;
+import ru.modulkassa.apiClient.AssociationApiClient;
+import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.common.constants.DocType;
+import ru.modulkassa.common.constants.Reason;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.dto.iShopDocument.Association;
+import ru.modulkassa.dto.iShopDocument.Error;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.dto.iShopDocument.InventPosition;
+import ru.modulkassa.dto.iShopDocument.MoneyPosition;
+import ru.modulkassa.dto.iShopDocument.SupplierInfo;
+import ru.modulkassa.dto.retailPoint.RetailPoint;
+import ru.modulkassa.fixture.AtolDocumentFixture;
+import ru.modulkassa.fixture.IShopDocumentFixture;
+import ru.modulkassa.fixture.RetailPointFixture;
+import ru.modulkassa.util.FakerDataGenerator;
+import ru.modulkassa.util.Helper;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Тестирование валидации полей в End Point {{base_url}}/fn/v2/doc
  */
 public class V2DocValidationTest extends UserAdminBaseAPITest {
 
-    protected RetailPoint retailPoint;
-    protected AssociationInfo association;
+	protected RetailPoint retailPoint;
+	protected Association association;
 
-    @Override
-    @BeforeEach
-    public void setUp() {
-        super.setUp();
-        retailPoint = RandomObjectGeneratorUtil.getRetailPoint();
-        retailPoint.getSettings().setFiscalServiceEnabled(true);
+	@Override
+	@BeforeEach
+	public void setUp() {
+		super.setUp();
+		retailPoint = RetailPointFixture.getRetailPoint();
+		retailPoint.getSettings().setFiscalServiceEnabled(true);
+		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY, retailPoint);
+		association = AssociationApiClient.createAssociationForRetailPoint(user, retailPoint);
+	}
 
-        ApiHandlerUtil.createBlankRetailPoint(user, retailPoint);
-        association = ApiHandlerUtil.createAssociationForRetailPoint(user, retailPoint);
-    }
+	@Test
+	@Description("Нельзя создать чек коррекции, если в теле correctionInfo documentNum:null и reason:'BY_ORDER'")
+	public void documentNumCantBeNullIfReasonByOrderTest() {
+		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentChequeCorrection();
+		document.getCorrectionInfo().setDocumentNum(null);
+		document.getCorrectionInfo().setReason(Reason.BY_ORDER.name());
 
-    @Test
-    @Description("Нельзя создать чек коррекции, если в теле correctionInfo documentNum:null и reason:'BY_ORDER'")
-    public void documentNumCantBeNullIfReasonByOrderTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        document.getCorrectionInfo().setDocumentNum(null);
-        document.getCorrectionInfo().setReason(Reason.BY_ORDER.name());
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-        Error actualErrors = response.getErrors().get(0);
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-        Assertions.assertThat(actualErrors.getField()).isEqualTo("correctionInfo");
-        Assertions.assertThat(actualErrors.getRejectedValue().getReason()).isEqualTo(document.getCorrectionInfo().getReason());
-        Assertions.assertThat(actualErrors.getRejectedValue().getDocumentNum()).isNull();
-        Assertions.assertThat(actualErrors.getRejectedValue().getDocumentDate()).isNotNull();
-        Assertions.assertThat(actualErrors.getDefaultMessage()).isEqualTo("Field should be present");
-    }
+		Error actualErrors = response.getErrors().get(0);
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		assertThat(actualErrors.getField()).isEqualTo("correctionInfo");
+		assertThat(actualErrors.getRejectedValue().getReason()).isEqualTo(document.getCorrectionInfo().getReason());
+		assertThat(actualErrors.getRejectedValue().getDocumentNum()).isNull();
+		assertThat(actualErrors.getRejectedValue().getDocumentDate()).isNotNull();
+		assertThat(actualErrors.getDefaultMessage()).isEqualTo("Field should be present");
+	}
 
-    @Test
-    @Description("Нельзя создать чек коррекции, если нет correctionInfo")
-    public void chequeCorrectionWithoutCorrectionInfoTest() {
-        chequeCorrectionWithoutCorrectionInfoTest(CheckCorrectionDocType.SALE_RETURN_CORRECTION);
-        chequeCorrectionWithoutCorrectionInfoTest(CheckCorrectionDocType.SALE_CORRECTION);
-        chequeCorrectionWithoutCorrectionInfoTest(CheckCorrectionDocType.BUY_RETURN_CORRECTION);
-        chequeCorrectionWithoutCorrectionInfoTest(CheckCorrectionDocType.BUY_CORRECTION);
-    }
+	@Test
+	@Description("Нельзя создать чек коррекции, если нет correctionInfo")
+	public void chequeCorrectionWithoutCorrectionInfoTest() {
+		chequeCorrectionWithoutCorrectionInfoTest(DocType.SALE_RETURN_CORRECTION);
+		chequeCorrectionWithoutCorrectionInfoTest(DocType.SALE_CORRECTION);
+		chequeCorrectionWithoutCorrectionInfoTest(DocType.BUY_RETURN_CORRECTION);
+		chequeCorrectionWithoutCorrectionInfoTest(DocType.BUY_CORRECTION);
+	}
 
-    private void chequeCorrectionWithoutCorrectionInfoTest(CheckCorrectionDocType checkCorrectionDocType) {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        document.setCorrectionInfo(null);
-        document.setDocType(checkCorrectionDocType.name());
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+	private void chequeCorrectionWithoutCorrectionInfoTest(DocType docType) {
+		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
+		document.setDocType(docType.name());
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-        Assertions.assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
-        Assertions.assertThat(response.getMessage())
-                .isEqualTo("Для документа типа %s обязательно необходимо указать correctionInfo", checkCorrectionDocType);
-    }
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-    @Test
-    @Description("Нельзя создать простой чек и указать correctionInfo")
-    public void chequeWithCorrectionInfoTest() {
-        chequeWithCorrectionInfoTest(CheckDocType.SALE);
-        chequeWithCorrectionInfoTest(CheckDocType.BUY);
-        chequeWithCorrectionInfoTest(CheckDocType.BUY_RETURN);
-        chequeWithCorrectionInfoTest(CheckDocType.RETURN);
-    }
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
+		assertThat(response.getMessage())
+				.isEqualTo("Для документа типа %s обязательно необходимо указать correctionInfo",
+						docType);
+	}
 
-    private void chequeWithCorrectionInfoTest(CheckDocType checkDocType) {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        document.setDocType(checkDocType.name());
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+	@Test
+	@Description("Нельзя создать простой чек и вместе с correctionInfo")
+	public void chequeWithCorrectionInfoTest() {
+		chequeWithCorrectionInfoTest(DocType.SALE);
+		chequeWithCorrectionInfoTest(DocType.BUY);
+		chequeWithCorrectionInfoTest(DocType.BUY_RETURN);
+		chequeWithCorrectionInfoTest(DocType.RETURN);
+	}
 
-        Assertions.assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
-        Assertions.assertThat(response.getMessage())
-                .isEqualTo("Некорректный тип документа - чека коррекции %s. Корректные: %s, %s, %s, %s",
-                        checkDocType, CheckCorrectionDocType.SALE_CORRECTION,
-                        CheckCorrectionDocType.SALE_RETURN_CORRECTION,
-                        CheckCorrectionDocType.BUY_CORRECTION,
-                        CheckCorrectionDocType.BUY_RETURN_CORRECTION);
+	private void chequeWithCorrectionInfoTest(DocType docType) {
+		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentChequeCorrection();
+		document.setDocType(docType.name());
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-    }
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-    @Test
-    @Description("Нельзя создать чек указав agentInfo, но не указав supplierInfo")
-    public void chequeWithAgentInfoButWithoutSupplerInfoTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        document.getInventPositions().get(0).setAgentInfo(RandomObjectGeneratorUtil.getAgentInfo());
-        agentInfoAndSupplerInfoTest(document);
-    }
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
+		assertThat(response.getMessage())
+				.isEqualTo("Некорректный тип документа - чека коррекции %s. Корректные: %s, %s, %s, %s",
+						docType, DocType.SALE_CORRECTION, DocType.SALE_RETURN_CORRECTION,
+						DocType.BUY_CORRECTION, DocType.BUY_RETURN_CORRECTION);
+	}
 
-    @Test
-    @Description("Нельзя создать чек указав supplierInfo, но не указав agentInfo")
-    public void chequeWithoutAgentInfoButWithSupplerInfoTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        document.getInventPositions().get(0).setSupplierInfo(RandomObjectGeneratorUtil.getSupplierInfo());
-        agentInfoAndSupplerInfoTest(document);
-    }
+	@Test
+	@Description("Нельзя создать чек указав agentInfo, но не указав supplierInfo")
+	public void chequeWithAgentInfoButWithoutSupplerInfoTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		document.getInventPositions().get(0).setAgentInfo(AtolDocumentFixture.getAgentInfo());
+		agentInfoAndSupplerInfoTest(document);
+	}
 
-    private void agentInfoAndSupplerInfoTest(IShopDocument document) {
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+	@Test
+	@Description("Нельзя создать чек указав supplierInfo, но не указав agentInfo")
+	public void chequeWithoutAgentInfoButWithSupplerInfoTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		document.getInventPositions().get(0).setSupplierInfo(AtolDocumentFixture.getSupplierInfo());
+		agentInfoAndSupplerInfoTest(document);
+	}
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-        Assertions.assertThat(response.getMessage()).isEqualTo("Validation failed for object='documentDTO'. Error count: 1");
+	private void agentInfoAndSupplerInfoTest(IShopDocumentRequest document) {
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-        Error error = response.getErrors().get(0);
-        Assertions.assertThat(error.getCode()).isEqualTo("NotNullAgentInfoOrSupplierInfoInnName");
-        Assertions.assertThat(error.getDefaultMessage()).isEqualTo("На уровне позиции при наличии "
-                + "agentInfo не должны отсутствовать в supplierInfo свойства inn и name. И наоборот "
-                + "при наличии в supplierInfo inn или name не должен отсутствовать agentInfo.");
-    }
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		assertThat(response.getMessage())
+				.isEqualTo("Validation failed for object='documentDTO'. Error count: 1");
 
-    @Test
-    @Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить name")
-    public void chequeWithAgentInfoButSupplerInfoNameIsNullTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        InventPosition documentInventPosition = document.getInventPositions().get(0);
-        SupplierInfo supplierInfo = RandomObjectGeneratorUtil.getSupplierInfo();
-        supplierInfo.setName(null);
-        documentInventPosition.setAgentInfo(RandomObjectGeneratorUtil.getAgentInfo());
-        documentInventPosition.setSupplierInfo(supplierInfo);
-        supplerInfoTest(document);
-    }
+		Error error = response.getErrors().get(0);
+		assertThat(error.getCode()).isEqualTo("NotNullAgentInfoOrSupplierInfoInnName");
+		assertThat(error.getDefaultMessage()).isEqualTo("На уровне позиции при наличии "
+				+ "agentInfo не должны отсутствовать в supplierInfo свойства inn и name. И наоборот "
+				+ "при наличии в supplierInfo inn или name не должен отсутствовать agentInfo.");
+	}
 
-    @Test
-    @Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить inn")
-    public void chequeWithAgentInfoButSupplerInfoWithNullInnTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        InventPosition documentInventPosition = document.getInventPositions().get(0);
-        SupplierInfo supplierInfo = RandomObjectGeneratorUtil.getSupplierInfo();
-        supplierInfo.setInn(null);
-        documentInventPosition.setAgentInfo(RandomObjectGeneratorUtil.getAgentInfo());
-        documentInventPosition.setSupplierInfo(supplierInfo);
-        supplerInfoTest(document);
+	@Test
+	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить name")
+	public void chequeWithAgentInfoButSupplerInfoNameIsNullTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		InventPosition documentInventPosition = document.getInventPositions().get(0);
+		SupplierInfo supplierInfo = AtolDocumentFixture
+				.getSupplierInfo()
+				.setInn(null);
 
-    }
+		documentInventPosition.setAgentInfo(AtolDocumentFixture.getAgentInfo());
+		documentInventPosition.setSupplierInfo(supplierInfo);
+		supplerInfoTest(document);
+	}
 
-    private void supplerInfoTest(IShopDocument document) {
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+	@Test
+	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить inn")
+	public void chequeWithAgentInfoButSupplerInfoWithNullInnTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		InventPosition documentInventPosition = document.getInventPositions().get(0);
+		SupplierInfo supplierInfo = AtolDocumentFixture
+				.getSupplierInfo()
+				.setInn(null);
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-        Error error = response.getErrors().get(0);
-        Assertions.assertThat(error.getCode()).isEqualTo("NotNullAgentInfoOrSupplierInfoInnName");
-        Assertions.assertThat(error.getDefaultMessage()).isEqualTo("На уровне позиции при наличии agentInfo не должны отсутствовать в supplierInfo свойства inn и name. " + "И наоборот при наличии в supplierInfo inn или name не должен отсутствовать agentInfo.");
+		documentInventPosition.setAgentInfo(AtolDocumentFixture.getAgentInfo());
+		documentInventPosition.setSupplierInfo(supplierInfo);
+		supplerInfoTest(document);
+	}
 
-        Assertions.assertThat(response.getMessage()).isEqualTo("Validation failed for object='documentDTO'. Error count: 1");
-    }
+	private void supplerInfoTest(IShopDocumentRequest document) {
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-    @Test
-    @Description("Нельзя создать чек указав agentInfo, а в supplierInfo указать пустой inn и name")
-    public void chequeWithAgentInfoButSupplerInfoWithEmptyInnAndNameTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        InventPosition documentInventPosition = document.getInventPositions().get(0);
-        documentInventPosition.setAgentInfo(RandomObjectGeneratorUtil.getAgentInfo());
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		Error error = response.getErrors().get(0);
+		assertThat(error.getCode()).isEqualTo("NotNullAgentInfoOrSupplierInfoInnName");
+		assertThat(error.getDefaultMessage())
+				.isEqualTo("На уровне позиции при наличии agentInfo не должны отсутствовать в supplierInfo свойства inn и name. "
+						+ "И наоборот при наличии в supplierInfo inn или name не должен отсутствовать agentInfo.");
 
-        SupplierInfo supplierInfo = RandomObjectGeneratorUtil.getSupplierInfo();
-        supplierInfo.setInn("");
-        supplierInfo.setName("");
-        documentInventPosition.setSupplierInfo(supplierInfo);
+		assertThat(response.getMessage()).isEqualTo("Validation failed for object='documentDTO'. Error count: 1");
+	}
 
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+	@Test
+	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo указать пустой inn и name")
+	public void chequeWithAgentInfoButSupplerInfoWithEmptyInnAndNameTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		InventPosition documentInventPosition = document.getInventPositions().get(0);
+		documentInventPosition.setAgentInfo(AtolDocumentFixture.getAgentInfo());
+		SupplierInfo supplierInfo = AtolDocumentFixture
+				.getSupplierInfo()
+				.setInn("")
+				.setName("");
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
+		documentInventPosition.setSupplierInfo(supplierInfo);
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-        for (var error : response.getErrors()) {
-            if (error.getCode().equals("Inn")) {
-                Assertions.assertThat(error.getDefaultMessage()).isEqualTo("ИНН должен быть длиной 10 или 12 цифр");
-            } else if (error.getCode().equals("Size")) {
-                Assertions.assertThat(error.getDefaultMessage()).isEqualTo("Длина должна быть от 1 до 256 символов");
-            }
-        }
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		for (var error : response.getErrors()) {
+			if (error.getCode().equals("Inn")) {
+				assertThat(error.getDefaultMessage()).isEqualTo("ИНН должен быть длиной 10 или 12 цифр");
+			} else if (error.getCode().equals("Size")) {
+				assertThat(error.getDefaultMessage()).isEqualTo("Длина должна быть от 1 до 256 символов");
+			}
+		}
+		assertThat(response.getMessage()).isEqualTo("Validation failed for object='documentDTO'. Error count: 2");
+	}
 
-        Assertions.assertThat(response.getMessage()).isEqualTo("Validation failed for object='documentDTO'. Error count: 2");
-    }
+	@Test
+	@Description("Сумма документа должна совпадать с суммой оплат")
+	public void amountsNotMatchTest() {
+		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		MoneyPosition moneyPosition = document.getMoneyPositions().get(0);
+		double oldSum = moneyPosition.getSum();
+		double newSum = FakerDataGenerator.generatePrice();
+		moneyPosition.setSum(newSum);
 
-    @Test
-    @Description("Сумма документа должна совпадать с суммой оплат")
-    public void amountsNotMatchTest() {
-        IShopDocument document = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        MoneyPosition moneyPosition = document.getMoneyPositions().get(0);
-        double oldSum = moneyPosition.getSum();
-        double newSum = RandomDataGeneratorUtil.generatePrice();
-        moneyPosition.setSum(newSum);
+		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
 
-        IShopDocumentBadRequest response = ApiHandlerUtil.createBadIShopDocument(document, association);
+		String message = String.format("Сумма документа %.2f не совпадает с суммой оплат %.2f", oldSum, newSum)
+				.replace(",", ".");
 
-        HelperUtil.apiV2DocIShopDocumentBadRequestAsserts(response);
-        Assertions.assertThat(response.getCode()).isEqualTo("AMOUNTS_NOT_MATCH");
-        Assertions.assertThat(response.getMessage()).isEqualTo("Сумма документа %s не совпадает с суммой оплат %s",
-                oldSum,
-                newSum);
-    }
+		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
+		assertThat(response.getCode()).isEqualTo("AMOUNTS_NOT_MATCH");
+		assertThat(response.getMessage()).isEqualTo(message);
+	}
 }

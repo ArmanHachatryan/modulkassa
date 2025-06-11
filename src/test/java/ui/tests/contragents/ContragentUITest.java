@@ -1,135 +1,136 @@
 package ui.tests.contragents;
 
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
-import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.common.constants.ContragentRole;
-import ru.modulkassa.dto.request.RetailPoint;
-import ru.modulkassa.dto.response.ContragentData;
-import ru.modulkassa.page.ContragentPage;
+import ru.modulkassa.common.constants.ContragentStatus;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.dto.retailPoint.RetailPoint;
+import ru.modulkassa.dtoFront.contragent.ContragentFormData;
+import ru.modulkassa.dtoFront.contragent.ContragentTableRowData;
+import ru.modulkassa.fixture.ContragentFixture;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.util.ApiHandlerUtil;
-import ru.modulkassa.util.RandomDataGeneratorUtil;
-import ru.modulkassa.util.HelperUtil;
+import ru.modulkassa.page.contragent.ContragentPage;
+import ru.modulkassa.util.FakerDataGenerator;
 import ui.base.UserBaseUITest;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContragentUITest extends UserBaseUITest {
 
-    protected RetailPoint retailPoint;
+	protected RetailPoint retailPoint;
+	protected ContragentPage contragentPage;
 
-    @Override
-    @BeforeEach
-    @Description("Создание точки продаж")
-    public void setUp() {
-        super.setUp();
-        retailPoint = ApiHandlerUtil.createBlankRetailPoint(user);
-    }
+	@Override
+	@BeforeEach
+	public void setUp() {
+		super.setUp();
+		retailPoint = RetailPointApiClient.createRetailPoint(user, RetailPointType.BLANK);
+		contragentPage = new SignInPage()
+				.logIn(user.getEmail(), user.getPassword())
+				.clickCloseButtonOnPopup()
+				.clickCloseButtonOnJoyRide()
+				.clickContragentsNavButton();
+	}
 
-    @Test
-    @Description("После создания точки продаж по дефолту уже создано 6 контрагентов")
-    public void contragentsCreatedByDefaultAfterCreatingRetailPointTest() {
-        int expectedContragentCount = 6;
-        new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickContragentsNavButton()
-                .checkTitle()
-                .checkCounter(expectedContragentCount);
-    }
+	@Test
+	@Description("Проверка переключателя 'показывать только кассиров'")
+	public void switchToggleShowOnlyCashiersTest() {
+		int expectedContragentCount = 1;
+		contragentPage
+				.goToTable()
+				.switchToggle()
+				.getContragentCounter(expectedContragentCount);
 
-    @Test
-    @Description("Проверка переключателя 'показывать только кассиров'")
-    public void switchToggleShowOnlyCashiersTest() {
-        int expectedContragentCount = 1;
-        int row = 1;
-        String role = ContragentRole.CASHIER.getRuName();
+		List<ContragentTableRowData> contragents = contragentPage.goToTable().parseTable();
+		contragents.forEach(
+				x -> assertThat(x.getRole()).contains(ContragentRole.CASHIER.getRuName())
+		);
+	}
 
-        ContragentPage contragentPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickContragentsNavButton()
-                .switchToggle()
-                .checkCounter(expectedContragentCount);
+	@Test
+	@Description("Удалить стандартных контрагентов после создания точки продаж с типом BLANK с помощью выделения чекбоксов")
+	public void deleteAllContragentsTest() {
+		int expectedSelectedForDeleteCount = 6;
+		contragentPage
+				.goToTable()
+				.clickMassiveCheckBox()
+				.checkSelectedForDeleteCount(expectedSelectedForDeleteCount)
+				.clickDeleteSelectedButton()
+				.clickAcceptDeleteButton()
+				.deleteSelectedContragentNotifyIsDisplayed()
+				.titleIsDisplayed()
+				.noOneContragent();
+	}
 
-        Assertions.assertThat(contragentPage.getContragentRoleFromRaw(row)).isEqualTo(role);
-    }
+	@Test
+	@Description("Создание контрагента с выбором всех ролей и заполнением всех доступных полей")
+	public void createContragentsTest() {
+		Allure.step("Удаляем контрагентов созданных по дефолту", () -> {
+			contragentPage
+					.goToTable()
+					.clickMassiveCheckBox()
+					.clickDeleteSelectedButton()
+					.clickAcceptDeleteButton();
+		});
 
-    @Test
-    @Description("Удалить всех контрагентов с помощью выделения чекбоксов")
-    public void deleteAllContragentsTest() {
-        int expectedSelectedForDeleteCount = 6;
-        new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickContragentsNavButton()
-                .clickChooseAllCheckBox()
-                .checkSelectedForDeleteCount(expectedSelectedForDeleteCount)
-                .clickDeleteSelectedButton()
-                .clickAcceptDeleteButton()
-                .checkNotificationAfterDeleteSelectedContragent()
-                .checkHasNoOneContragent();
-    }
+		ContragentFormData expectedContragentFormData = ContragentFixture.generateFormData();
+		ContragentTableRowData expectedContragentTableRowData = ContragentTableRowData.builder()
+				.name(expectedContragentFormData.getName())
+				.role(expectedContragentFormData.getRole())
+				.status(expectedContragentFormData.getStatus())
+				.build();
 
-    @Test
-    @Description("Создание контрагента с выбором всех ролей и заполнением всех доступных полей")
-    public void createContragentsTest() {
-        String cashierName = RandomDataGeneratorUtil.generateUserFullName();
-        String password = RandomDataGeneratorUtil.generateContragentPassword();
-        String position = RandomDataGeneratorUtil.generatePosition();
-        String inn = RandomDataGeneratorUtil.generateIndividualInn();
-        String kpp = RandomDataGeneratorUtil.generateKPP();
-        String address = RandomDataGeneratorUtil.generateAddress();
-        String phone = RandomDataGeneratorUtil.generateNumber("8");
+		contragentPage
+				.clickAddContragentButton()
+				.clickCloseButtonOnJoyRide()
+				.fillForm(expectedContragentFormData)
+				.chooseContragentRole(ContragentRole.EMPLOYEE) // нужен так как есть баг что 3-я роль не нажимается сразу
+				.checkAddLayerText()
+				.clickSaveButton()
+				.addContragentNotifyIsDisplayed();
 
-        ArrayList<String> listRoles = new ArrayList<>();
-        Collections.addAll(listRoles, ContragentRole.CASHIER.name(), ContragentRole.CUSTOMER.name(),
-                ContragentRole.EMPLOYEE.name(), ContragentRole.ADMINISTRATOR.name(),
-                ContragentRole.SERVICE_PROVIDER.name(), ContragentRole.PROVIDER.name());
+		String actualCounterText = contragentPage.goToTable().getContragentCounter(1);
+		List<ContragentTableRowData> contragentTableData = contragentPage.goToTable().parseTable();
+		ContragentTableRowData contragentTableRowData = contragentTableData.get(0);
 
-        new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickContragentsNavButton()
-                .clickChooseAllCheckBox()
-                .clickDeleteSelectedButton()
-                .clickAcceptDeleteButton()
-                .clickAddContragentButton()
-                .closeJoyride()
-                .chooseContragentRole(
-                        ContragentRole.ADMINISTRATOR, ContragentRole.EMPLOYEE,
-                        ContragentRole.PROVIDER, ContragentRole.CASHIER,
-                        ContragentRole.CUSTOMER, ContragentRole.SERVICE_PROVIDER)
-                .checkAddLayerText()
-                .inputNameField(cashierName)
-                .inputPasswordField(password)
-                .inputPositionField(position)
-                .inputINNField(inn)
-                .inputKPPField(kpp)
-                .inputAddressField(address)
-                .inputPhoneField(phone)
-                .clickSaveButton()
-                .checkNotificationAfterAddContragent()
-                .checkCounter(1);
+		ContragentFormData contragentFormData = contragentPage
+				.goToTable()
+				.clickOnContragent(contragentTableRowData.getName())
+				.parseForm();
 
-        ContragentData actualData = ApiHandlerUtil.getFirstContragent(user, retailPoint);
+		assertThat(contragentTableData.size()).isEqualTo(1);
+		assertThat(contragentTableRowData).isEqualTo(expectedContragentTableRowData);
+		assertThat(actualCounterText).isEqualTo("1 КОНТРАГЕНТ");
+		assertThat(contragentFormData).isEqualTo(expectedContragentFormData);
+	}
 
-        Assertions.assertThat(HelperUtil.isGuid(actualData.getCode())).isTrue();
-        Assertions.assertThat(actualData.getName()).isEqualTo(cashierName);
-        Assertions.assertThat(actualData.getPassword()).isEqualTo(password);
-        Assertions.assertThat(actualData.getPosition()).isEqualTo(position);
-        Assertions.assertThat(actualData.getInn()).isEqualTo(inn);
-        Assertions.assertThat(actualData.getKpp()).isEqualTo(kpp);
-        Assertions.assertThat(actualData.getAddress()).isEqualTo(address);
-        Assertions.assertThat(actualData.getPhone()).isEqualTo(phone);
-        Assertions.assertThat(actualData.getRoles()).isEqualTo(listRoles);
-    }
+	@Test
+	@Description("Найти контрагента с помощью поля для поиска")
+	public void searchContragentTest() {
+		String name = FakerDataGenerator.generateUserFullName();
+		String status = ContragentStatus.INACTIVE.getRuName();
+
+		List<ContragentTableRowData> contragentTableData = contragentPage
+				.clickAddContragentButton()
+				.clickCloseButtonOnJoyRide()
+				.inputNameField(name)
+				.chooseStatus(status)
+				.clickSaveButton()
+				.goToTable()
+				.inputSearchField(name)
+				.waitFor()
+				.parseTable();
+
+		ContragentTableRowData contragentTableRowData = contragentTableData.get(0);
+
+		assertThat(contragentTableData.size()).isEqualTo(1);
+		assertThat(contragentTableRowData.getName()).isEqualTo(name);
+		assertThat(contragentTableRowData.getStatus()).isEqualTo(status);
+	}
 }

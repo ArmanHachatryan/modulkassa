@@ -7,7 +7,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PaymentObject {
 
-    COMMODITY(1);
+	COMMODITY(1);
 
-    private final Integer atol;
+	private final Integer atol;
 }

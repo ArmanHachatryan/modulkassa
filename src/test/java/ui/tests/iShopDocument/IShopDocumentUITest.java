@@ -1,143 +1,121 @@
 package ui.tests.iShopDocument;
 
 import io.qameta.allure.Description;
-import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.common.constants.*;
-import ru.modulkassa.dto.request.RetailPoint;
-import ru.modulkassa.page.CreateChequePage;
-import ru.modulkassa.page.IShopPage;
+import ru.modulkassa.apiClient.KkmApiClient;
+import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.common.constants.DocType;
+import ru.modulkassa.common.constants.KKM;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.common.constants.State;
+import ru.modulkassa.dto.retailPoint.RetailPoint;
+import ru.modulkassa.dtoFront.iShopDocument.DocumentTableRowData;
+import ru.modulkassa.fixture.RetailPointFixture;
+import ru.modulkassa.page.ChequePage;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.util.ApiHandlerUtil;
-import ru.modulkassa.util.RandomObjectGeneratorUtil;
-import ru.modulkassa.util.RandomDataGeneratorUtil;
 import ui.base.UserAdminStandartBaseUITest;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 
-    protected String slotId;
+	protected String kkmSlotId;
+	protected ChequePage chequePage;
 
-    @Override
-    @BeforeEach
-    @Description("Создание точки продаж и привязка ее к БФР с мгм 1.2")
-    public void setUp() {
-        super.setUp();
-        RetailPoint retailPoint = RandomObjectGeneratorUtil.getRetailPoint();
-        retailPoint.getSettings()
-                .setFiscalServiceEnabled(true);
+	@Override
+	@BeforeEach
+	public void setUp() {
+		super.setUp();
+		RetailPoint retailPoint = RetailPointFixture.getRetailPoint();
+		retailPoint.getSettings().setFiscalServiceEnabled(true);
+		RetailPointApiClient.createRetailPoint(user, RetailPointType.DEMO, retailPoint);
+		kkmSlotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_2);
+		chequePage = new SignInPage()
+				.logIn(user.getEmail(), user.getPassword())
+				.clickCloseButtonOnPopup()
+				.clickCloseButtonOnJoyRide()
+				.clickDocumentsNavButton();
+	}
 
-        ApiHandlerUtil.createDemoRetailPoint(user, retailPoint);
-        slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
+	public void iShopCheckSaleTest() {
+		iShopCheckTest(DocType.SALE);
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
-    public void iShopCheckSaleTest() throws InterruptedException {
-        iShopCheckTest(CheckDocType.SALE);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
+	public void iShopCheckReturnTest() {
+		iShopCheckTest(DocType.RETURN);
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
-    public void iShopCheckReturnTest() throws InterruptedException {
-        iShopCheckTest(CheckDocType.RETURN);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
+	public void iShopCheckBuyTest() {
+		iShopCheckTest(DocType.BUY);
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
-    public void iShopCheckBuyTest() throws InterruptedException {
-        iShopCheckTest(CheckDocType.BUY);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
+	public void iShopCheckBuyReturnTest() {
+		iShopCheckTest(DocType.BUY_RETURN);
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
-    public void iShopCheckBuyReturnTest() throws InterruptedException {
-        iShopCheckTest(CheckDocType.BUY_RETURN);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
+	public void iShopCheckCorrectionSaleCorrectionTest() {
+		iShopCheckCorrectionTest(DocType.SALE, DocType.SALE_CORRECTION);
+	}
 
-    private void iShopCheckTest(CheckDocType checkDocType) throws InterruptedException {
-        CreateChequePage chequePage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDocumentsNavButton()
-                .clickTabCreateCheque()
-                .clickCreateChequeButton()
-                .chooseCheckType(checkDocType)
-                .choosePaymentType(RandomDataGeneratorUtil.generatePaymentType())
-                .choosePaymentMethod(RandomDataGeneratorUtil.generatePaymentMethod())
-                .inputPhoneNumberOrEmail(RandomDataGeneratorUtil.generateEmail())
-                .inputCashierName(RandomDataGeneratorUtil.generateUserFullName())
-                .chooseTaxMode(RandomDataGeneratorUtil.generateTaxMode())
-                .chooseInventDemo(RandomDataGeneratorUtil.generateIntegerBetween1AND9())
-                .clickSaveButton()
-                .successCreatingChequeNotificationIsDisplayed();
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
+	public void iShopCheckCorrectionSaleReturnCorrectionTest() {
+		iShopCheckCorrectionTest(DocType.RETURN, DocType.SALE_RETURN_CORRECTION);
+	}
 
-        ApiHandlerUtil.unblockSlotId(admin, slotId);
-        Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
-        IShopPage iShopPage = chequePage.clickTabIShop();
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
+	public void iShopCheckCorrectionBuyCorrectionTest() {
+		iShopCheckCorrectionTest(DocType.BUY, DocType.BUY_CORRECTION);
+	}
 
-        int firstRaw = 2;
-        Assertions.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
-        Assertions.assertThat(iShopPage.getDocumentType(firstRaw)).isEqualToIgnoringCase(checkDocType.getRuCheckName());
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
+	public void iShopCheckCorrectionBuyReturnCorrectionTest() {
+		iShopCheckCorrectionTest(DocType.BUY_RETURN, DocType.BUY_RETURN_CORRECTION);
+	}
 
-    }
+	private void iShopCheckTest(DocType docType) {
+		DocumentTableRowData document = chequePage
+				.clickTabCreateCheque()
+				.clickCreateChequeButton()
+				.titleIsDisplayed()
+				.fillFormCheque(docType)
+				.clickSaveButton()
+				.successCreatingChequeNotificationIsDisplayed()
+				.clickTabIShop()
+				.unblockSlotId(admin, kkmSlotId)
+				.goToTable()
+				.waitForStatus(0, State.COMPLETED);
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
-    public void iShopCheckCorrectionSaleCorrectionTest() throws InterruptedException {
-        iShopCheckCorrectionTest(CheckDocType.SALE, CheckCorrectionDocType.SALE_CORRECTION);
-    }
+		assertThat(document.getDocumentType()).isEqualToIgnoringCase(docType.getRuName());
+		assertThat(document.getDocumentStatus()).isEqualTo(State.COMPLETED.getRuStateName());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
-    public void iShopCheckCorrectionSaleReturnCorrectionTest() throws InterruptedException {
-        iShopCheckCorrectionTest(CheckDocType.RETURN, CheckCorrectionDocType.SALE_RETURN_CORRECTION);
-    }
+	private void iShopCheckCorrectionTest(DocType docType, DocType correctionDocType) {
+		DocumentTableRowData document = chequePage
+				.clickTabCreateCheque()
+				.clickCreateChequeButton()
+				.fillFormCorrection(docType)
+				.clickSaveButton()
+				.successCreatingChequeNotificationIsDisplayed()
+				.clickTabIShop()
+				.unblockSlotId(admin, kkmSlotId)
+				.goToTable()
+				.waitForStatus(0, State.COMPLETED);
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
-    public void iShopCheckCorrectionBuyCorrectionTest() throws InterruptedException {
-        iShopCheckCorrectionTest(CheckDocType.BUY, CheckCorrectionDocType.BUY_CORRECTION);
-    }
-
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
-    public void iShopCheckCorrectionBuyReturnCorrectionTest() throws InterruptedException {
-        iShopCheckCorrectionTest(CheckDocType.BUY_RETURN, CheckCorrectionDocType.BUY_RETURN_CORRECTION);
-    }
-
-    private void iShopCheckCorrectionTest(CheckDocType checkDocType, CheckCorrectionDocType checkCorrectionDocType) throws InterruptedException {
-        CreateChequePage chequePage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDocumentsNavButton()
-                .clickTabCreateCheque()
-                .clickCreateChequeButton()
-                .chooseCheckType(checkDocType)
-                .choosePaymentType(RandomDataGeneratorUtil.generatePaymentType())
-                .choosePaymentMethod(RandomDataGeneratorUtil.generatePaymentMethod())
-                .inputPhoneNumberOrEmail(RandomDataGeneratorUtil.generateEmail())
-                .inputCashierName(RandomDataGeneratorUtil.generateUserFullName())
-                .chooseTaxMode(RandomDataGeneratorUtil.generateTaxMode())
-                .chooseInventDemo(RandomDataGeneratorUtil.generateIntegerBetween1AND9())
-                .clickCheckCorrectionCheckbox()
-                .chooseReason(RandomDataGeneratorUtil.generateReason())
-                .inputDocumentDate(RandomDataGeneratorUtil.generateDocumentDate())
-                .inputDocumentNum(RandomDataGeneratorUtil.generateDocumentNum())
-                .inputFiscalSign(RandomDataGeneratorUtil.generateFiscalSign())
-                .clickSaveButton()
-                .successCreatingChequeNotificationIsDisplayed();
-
-        ApiHandlerUtil.unblockSlotId(admin, slotId);
-        Thread.sleep(5000); // Ожидание переключение статуса в "Выполнен"
-        IShopPage iShopPage = chequePage.clickTabIShop();
-
-        int firstRaw = 2;
-        Assertions.assertThat(iShopPage.getDocumentStatus(firstRaw)).isEqualTo(State.COMPLETED.getRuStateName());
-        Assertions.assertThat(iShopPage.getDocumentType(firstRaw))
-                .isEqualToIgnoringCase(checkCorrectionDocType.getRuCheckName());
-    }
+		assertThat(document.getDocumentType()).isEqualToIgnoringCase(correctionDocType.getRuName());
+		assertThat(document.getDocumentStatus()).isEqualTo(State.COMPLETED.getRuStateName());
+	}
 }

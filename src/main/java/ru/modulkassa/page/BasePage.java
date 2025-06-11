@@ -1,45 +1,41 @@
 package ru.modulkassa.page;
 
+import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import lombok.SneakyThrows;
 
 import static com.codeborne.selenide.Selenide.$x;
 
-abstract public class BasePage {
+abstract public class BasePage<T extends BasePage<T>> {
 
-    private class PrimaryHeader {
+	private final SelenideElement joyRideCloseButton = $x("//button[@data-type='close']");
+	private final SelenideElement popupCloseButton = $x("//a[@class='popup_close icon-close']");
 
-            private final static String tab = "//div[@class='header__primary']//span[text()='%s']";
-    }
+	public T clickCloseButtonOnPopup() {
+		popupCloseButton.click();
+		return (T) this;
+	}
 
-    private final SelenideElement addRetailPointButton = $x("//button[text()='Добавить точку продаж']");
+	public T clickCloseButtonOnJoyRide() {
+		joyRideCloseButton.click();
+		return (T) this;
+	}
 
-    public RetailPointPage clickAddRetailPointButton() {
-        addRetailPointButton.click();
-        return new RetailPointPage();
-    }
+	@SneakyThrows
+	public T waitFor() {
+		Thread.sleep(2000);
+		return (T) this;
+	}
 
-    public StatisticPage clickStatisticNavButton() {
-        $x(String.format(PrimaryHeader.tab, "Статистика")).click();
-        return new StatisticPage();
-    }
+	@SneakyThrows
+	public T waitFor(int milliseconds) {
+		Thread.sleep(milliseconds);
+		return (T) this;
+	}
 
-    public ContragentPage clickContragentsNavButton() {
-        $x(String.format(PrimaryHeader.tab, "Контрагенты")).click();
-        return new ContragentPage();
-    }
-
-    public ChequePage clickDocumentsNavButton() {
-        $x(String.format(PrimaryHeader.tab, "Документы")).click();
-        return new ChequePage();
-    }
-
-    public RetailPointPage clickRetailPointNavButton() {
-        $x(String.format(PrimaryHeader.tab, "Точки продаж")).click();
-        return new RetailPointPage();
-    }
-
-    public DiscountsPage clickDiscountsNavButton() {
-        $x(String.format(PrimaryHeader.tab, "Скидки")).click();
-        return new DiscountsPage();
-    }
+	@SneakyThrows
+	public T refreshPage() {
+		Selenide.refresh();
+		return (T) this;
+	}
 }

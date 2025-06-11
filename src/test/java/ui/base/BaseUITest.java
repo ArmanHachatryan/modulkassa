@@ -11,18 +11,18 @@ import org.junit.jupiter.api.BeforeEach;
 
 abstract public class BaseUITest {
 
-    @BeforeEach
-    @Description("Настройка драйвера браузера")
-    protected void setUp() {
-        WebDriverManager.chromedriver().setup();
-        Configuration.browserSize = "1920x1080";
-        Configuration.timeout = 7000;
-        SelenideLogger.addListener("AllureSelenide", new AllureSelenide());
-    }
+	@BeforeEach
+	@Description("Настройка драйвера браузера")
+	protected void setUp() {
+		WebDriverManager.chromedriver().setup();
+		Configuration.browserSize = "1920x1080";
+		Configuration.timeout = 7000;
+		SelenideLogger.addListener("AllureSelenide", new AllureSelenide());
+	}
 
-    @AfterEach
-    @Description("Закрытие драйвера браузера")
-    protected void tearDown() {
-        Selenide.closeWebDriver();
-    }
+	@AfterEach
+	@Description("Закрытие драйвера браузера")
+	protected void tearDown() {
+		Selenide.closeWebDriver();
+	}
 }

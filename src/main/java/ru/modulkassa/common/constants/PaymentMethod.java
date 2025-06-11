@@ -7,13 +7,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PaymentMethod {
 
-    FULL_PREPAYMENT("Предоплата 100%"),
-    PREPAYMENT("Предоплата"),
-    ADVANCE("Аванс"),
-    FULL_PAYMENT("Полный расчет"),
-    PARTIAL_PAYMENT("Частичный расчет и кредит"),
-    CREDIT("Передача в кредит"),
-    CREDIT_PAYMENT("Оплата кредита");
+	FULL_PREPAYMENT("Предоплата 100%"),
+	PREPAYMENT("Предоплата"),
+	ADVANCE("Аванс"),
+	FULL_PAYMENT("Полный расчет"),
+	PARTIAL_PAYMENT("Частичный расчет и кредит"),
+	CREDIT("Передача в кредит"),
+	CREDIT_PAYMENT("Оплата кредита");
 
-    private final String ruName;
+	private final String ruName;
 }

@@ -7,10 +7,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AtolStatus {
 
-    WAIT("wait"),
-    DONE("done"),
-    FAIL("fail");
+	WAIT("wait"),
+	DONE("done"),
+	FAIL("fail");
 
-    private final String name;
+	private final String name;
 
 }
