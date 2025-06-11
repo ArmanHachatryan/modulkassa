@@ -1,217 +1,202 @@
 package ui.tests.discounts;
 
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
-import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.page.DiscountsPage;
+import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.dtoFront.discount.DiscountTableRowData;
 import ru.modulkassa.page.SignInPage;
-import ru.modulkassa.util.ApiHandlerUtil;
-import ru.modulkassa.util.RandomDataGeneratorUtil;
+import ru.modulkassa.page.discount.DiscountPage;
+import ru.modulkassa.util.FakerDataGenerator;
+import ru.modulkassa.util.Helper;
 import ui.base.UserBaseUITest;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class DiscountUITest extends UserBaseUITest {
 
-    @Override
-    @BeforeEach
-    @Description("Создание точки продаж")
-    public void setUp() {
-        super.setUp();
-        ApiHandlerUtil.createBlankRetailPoint(user);
-    }
+	protected DiscountPage discountPage;
 
-    @Test
-    @Description("Успешное создание первой скидки")
-    public void successDiscountCreateTest(){
-        String discountName = RandomDataGeneratorUtil.generateDiscountName();
-        String discountSize = RandomDataGeneratorUtil.generateDiscountSize();
+	@Override
+	@BeforeEach
+	public void setUp() {
+		super.setUp();
+		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY);
+		discountPage = new SignInPage()
+				.logIn(user.getEmail(), user.getPassword())
+				.clickCloseButtonOnPopup()
+				.clickCloseButtonOnJoyRide()
+				.clickDiscountsNavButton();
+	}
 
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .checkHasNoOneDiscount()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(discountName)
-                .inputDiscountSize(discountSize)
-                .clickSaveButton()
-                .checkAddDiscountNotificationIsDisplayed()
-                .checkCounter(1);
+	@Test
+	@Description("Успешное создание первой скидки")
+	public void successDiscountCreateTest() {
+		String discountName = FakerDataGenerator.generateDiscountName();
+		String discountSize = FakerDataGenerator.generateDiscountSize();
 
-        int firstRaw = 1;
-        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isNotNull().isNotEmpty();
-        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
-        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
+		discountPage
+				.noOneDiscountIsDisplayed()
+				.clickAddDiscountButton()
+				.titleIsDisplayed()
+				.inputDiscountName(discountName)
+				.inputDiscountSize(discountSize)
+				.clickSaveButton()
+				.addNotifyIsDisplayed();
 
-    }
+		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		DiscountTableRowData discount = discounts.get(0);
 
-    @Test
-    @Description("Успешное редактирование скидки")
-    public void successDiscountEditTest() {
-        String discountName = RandomDataGeneratorUtil.generateDiscountName();
-        String discountSize = RandomDataGeneratorUtil.generateDiscountSize();
+		assertThat(discount.getCode()).isNotNull();
+		assertThat(discount.getName()).isEqualTo(discountName);
+		assertThat(discount.getSize()).isEqualTo(Helper.formatSmart(discountSize));
+		assertThat(discountPage.goToTable().getDiscountCounter(1))
+				.isEqualTo(discounts.size() + " СКИДКА");
+	}
 
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
-                .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                .clickSaveButton();
+	@Test
+	@Description("Успешное создание двух разных скидок")
+	public void successTwoDiscountCreateTest() {
+		for (int i = 0; i < 2; i++) {
+			discountPage
+					.clickAddDiscountButton()
+					.inputDiscountName(FakerDataGenerator.generateDiscountName())
+					.inputDiscountSize(FakerDataGenerator.generateDiscountSize())
+					.clickSaveButton()
+					.waitFor();
+		}
 
-        int firstRaw = 1;
-        String discountCode = discountsPage.getDiscountCodeFromRow(firstRaw);
+		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		DiscountTableRowData firstDiscount = discounts.get(0);
+		DiscountTableRowData secondDiscount = discounts.get(1);
 
-        discountsPage
-                .clickDiscountRaw(firstRaw)
-                .checkEditLayerTitle()
-                .inputDiscountName(discountName)
-                .inputDiscountSize(discountSize)
-                .clickSaveButton()
-                .checkEditNotificationIsDisplayed();
+		assertThat(firstDiscount.getCode()).isNotEqualTo(secondDiscount.getCode());
+		assertThat(discountPage.goToTable().getDiscountCounter(2))
+				.isEqualTo(discounts.size() + " СКИДКИ");
+	}
 
-        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw)).isEqualTo(discountCode);
-        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw)).isEqualTo(discountName);
-        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(firstRaw)).isEqualTo(discountSize);
-    }
+	@Test
+	@Description("Успешное редактирование скидки")
+	public void successDiscountEditTest() {
+		String discountName = FakerDataGenerator.generateDiscountName();
+		String discountSize = FakerDataGenerator.generateDiscountSize();
 
-    @Test
-    @Description("Успешное создание двух разных скидок")
-    public void successTwoDiscountCreateTest() throws InterruptedException {
-        int discountCount = 2;
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton();
+		discountPage
+				.clickAddDiscountButton()
+				.inputDiscountName(FakerDataGenerator.generateDiscountName())
+				.inputDiscountSize(FakerDataGenerator.generateDiscountSize())
+				.clickSaveButton()
+				.addNotifyIsDisplayed();
 
-        for (int i = 0; i < discountCount; i++) {
-            discountsPage
-                    .clickAddDiscountButton()
-                    .titleOnLayerIsDisplayed()
-                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
-                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                    .clickSaveButton();
+		List<DiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
+		DiscountTableRowData discountBefore = discountsBefore.get(0);
 
-            Thread.sleep(1000);
-        }
+		discountPage
+				.goToTable()
+				.clickOnDiscount(discountBefore.getName())
+				.titleIsDisplayed()
+				.inputDiscountName(discountName)
+				.inputDiscountSize(discountSize)
+				.clickSaveButton()
+				.editNotifyIsDisplayed();
 
-        discountsPage
-                .checkCounter(discountCount);
+		List<DiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
+		DiscountTableRowData discountNow = discountsNow.get(0);
 
-        int firstRaw = 1;
-        int secondRaw = 2;
-        Assertions.assertThat(discountsPage.getDiscountNameFromRow(firstRaw))
-                    .isNotEqualTo(discountsPage.getDiscountNameFromRow(secondRaw));
-        Assertions.assertThat(discountsPage.getDiscountSizeFromRow(secondRaw))
-                    .isNotEqualTo(discountsPage.getDiscountSizeFromRow(firstRaw));
-        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(firstRaw))
-                    .isNotEqualTo(discountsPage.getDiscountCodeFromRow(secondRaw));
+		assertThat(discountNow.getCode()).isEqualTo(discountBefore.getCode());
+		assertThat(discountNow.getName()).isEqualTo(discountName);
+		assertThat(discountNow.getSize()).isEqualTo(discountSize);
+		assertThat(discountPage.goToTable().getDiscountCounter(1))
+				.isEqualTo(discountsNow.size() + " СКИДКА");
+	}
 
-    }
+	@Test
+	@Description("Удаление конкретной скидки в окне редактирования")
+	public void successDiscountDeleteTest() {
+		Allure.step("Создание скидок", () -> {
+			for (int i = 0; i < 2; i++) {
+				discountPage
+						.clickAddDiscountButton()
+						.inputDiscountName(FakerDataGenerator.generateDiscountName())
+						.inputDiscountSize(FakerDataGenerator.generateDiscountSize())
+						.clickSaveButton()
+						.waitFor();
+			}
+		});
 
-    @Test
-    @Description("Успешное удаление одной скидки в окне редактирования")
-    public void successDiscountDeleteTest() throws InterruptedException {
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton();
+		List<DiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
+		DiscountTableRowData firstDiscountBefore = discountsBefore.get(0);
+		discountPage
+				.goToTable()
+				.clickOnDiscount(firstDiscountBefore.getName())
+				.clickDeleteDiscountButton()
+				.deleteWarningIsDisplayed()
+				.clickAcceptDeleteButton()
+				.deleteNotifyIsDisplayed();
 
-        for (int i = 0; i < 2; i++) {
-            discountsPage
-                    .clickAddDiscountButton()
-                    .titleOnLayerIsDisplayed()
-                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
-                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                    .clickSaveButton();
+		List<DiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
+		DiscountTableRowData firstDiscountNow = discountsNow.get(0);
 
-            Thread.sleep(1000);
-        }
+		assertThat(discountPage.goToTable().getDiscountCounter(1))
+				.isEqualTo(discountsNow.size() + " СКИДКА");
 
-        int raw = 1;
-        String expectedDiscountCode = discountsPage.getDiscountCodeFromRow(raw);
-        discountsPage
-                .clickDiscountRaw(2)
-                .clickDeleteDiscountButton()
-                .checkDeleteWarningText()
-                .clickAcceptDeleteButton()
-                .checkDeleteNotificationIsDisplayed()
-                .checkCounter(1);
+		assertThat(firstDiscountBefore.getCode())
+				.isNotNull()
+				.isNotEqualTo(firstDiscountNow.getCode());
+	}
 
-        Assertions.assertThat(discountsPage.getDiscountCodeFromRow(raw)).isNotNull().isEqualTo(expectedDiscountCode);
-    }
+	@Test
+	@Description("Удаление всех скидок через чекбокс выделения всех чек-боксов")
+	public void successAllDiscountDeleteTest() {
+		int discountCount = 3;
+		Allure.step("Создание скидок для последующего удаления", () -> {
+			for (int i = 0; i < discountCount; i++) {
+				discountPage
+						.clickAddDiscountButton()
+						.inputDiscountName(FakerDataGenerator.generateDiscountName())
+						.inputDiscountSize(FakerDataGenerator.generateDiscountSize())
+						.clickSaveButton()
+						.waitFor();
+			}
+		});
 
-    @Test
-    @Description("Успешное удаление нескольких скидок через выбор всех чекбоксов")
-    public void successAllDiscountDeleteTest() throws InterruptedException {
-        int discountCount = 5;
+		discountPage.goToTable()
+				.clickMassiveCheckBox()
+				.checkSelectedForDeleteCount(discountCount)
+				.clickDeleteSelectedButton()
+				.clickAcceptDeleteButton()
+				.deleteSelectedNotifyIsDisplayed()
+				.noOneDiscountIsDisplayed();
+	}
 
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton();
+	@Test
+	@Description("Поиск скидки по наименованию")
+	public void searchDiscountTest() {
+		Allure.step("Создание скидок", () -> {
+			for (int i = 0; i < 2; i++) {
+				discountPage
+						.clickAddDiscountButton()
+						.inputDiscountName(FakerDataGenerator.generateDiscountName())
+						.inputDiscountSize(FakerDataGenerator.generateDiscountSize())
+						.clickSaveButton().waitFor();
+			}
+		});
 
-        for (int i = 0; i < discountCount; i++) {
-            discountsPage
-                    .clickAddDiscountButton()
-                    .titleOnLayerIsDisplayed()
-                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
-                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                    .clickSaveButton();
+		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		DiscountTableRowData firstDiscountBeforeSearch = discounts.get(0);
 
-            Thread.sleep(1000);
-        }
+		discountPage
+				.goToTable()
+				.inputSearchField(firstDiscountBeforeSearch.getName());
 
-        discountsPage
-                .clickChooseAllCheckBox()
-                .checkSelectedForDeleteCount(discountCount)
-                .clickDeleteSelectedButton()
-                .clickAcceptDeleteButton()
-                .checkDeleteSelectedDiscountNotificationIsDisplayed()
-                .checkHasNoOneDiscount();
-    }
+		List<DiscountTableRowData> discountsAfterSearch = discountPage.goToTable().parseTable();
+		DiscountTableRowData searchedDiscount = discountsAfterSearch.get(0);
 
-    @Test
-    @Description("Поиск скидки по наименованию")
-    public void searchDiscountTest() throws InterruptedException {
-        String discountName = RandomDataGeneratorUtil.generateDiscountName();
-        DiscountsPage discountsPage = new SignInPage()
-                .logIn(user.getEmail(), user.getPassword())
-                .clickCloseButtonOnPopup()
-                .clickJoyRideCloseButton()
-                .clickDiscountsNavButton()
-                .clickAddDiscountButton()
-                .titleOnLayerIsDisplayed()
-                .inputDiscountName(discountName)
-                .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                .clickSaveButton();
-
-        Thread.sleep(1000);
-
-        for (int i = 0; i < 2; i++) {
-            discountsPage
-                    .clickAddDiscountButton()
-                    .titleOnLayerIsDisplayed()
-                    .inputDiscountName(RandomDataGeneratorUtil.generateDiscountName())
-                    .inputDiscountSize(RandomDataGeneratorUtil.generateDiscountSize())
-                    .clickSaveButton();
-
-            Thread.sleep(1000);
-        }
-
-        discountsPage
-                .inputSearchField(discountName)
-                .checkCounter(1);
-
-        Assertions.assertThat(discountsPage.getDiscountNameFromRow(1)).isEqualTo(discountName);
-    }
+		assertThat(discountsAfterSearch.size()).isEqualTo(1);
+		assertThat(searchedDiscount.getName()).isEqualTo(firstDiscountBeforeSearch.getName());
+	}
 }

@@ -7,11 +7,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum State {
 
-    COMPLETED("Выполнен"),
-    QUEUED("В очереди"),
-    FAILED("Ошибка"),
-    PRINTED("Фискализирован"),
-    PENDING("Обработке");
+	COMPLETED("Выполнен"),
+	QUEUED("В очереди"),
+	FAILED("Ошибка"),
+	PRINTED("Фискализирован"),
+	PENDING("Обработке");
 
-    private final String ruStateName;
+	private final String ruStateName;
 }

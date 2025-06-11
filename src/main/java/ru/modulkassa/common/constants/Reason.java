@@ -7,8 +7,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum Reason {
 
-    INDEPENDENT("Самостоятельная"),
-    BY_ORDER("По предписанию");
+	INDEPENDENT("Самостоятельная"),
+	BY_ORDER("По предписанию");
 
-    private final String ruName;
+	private final String ruName;
 }

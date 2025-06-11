@@ -2,150 +2,145 @@ package api.tests.iShopDocument;
 
 import api.base.UserAdminBaseAPITest;
 import io.qameta.allure.Description;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.common.constants.*;
-import ru.modulkassa.dto.request.IShopDocument;
-import ru.modulkassa.dto.request.RetailPoint;
-import ru.modulkassa.dto.response.AfterSendIShopDocument;
-import ru.modulkassa.dto.response.AssociationInfo;
-import ru.modulkassa.dto.response.IShopDocumentFiscalled;
-import ru.modulkassa.util.ApiHandlerUtil;
-import ru.modulkassa.util.HelperUtil;
-import ru.modulkassa.util.RandomObjectGeneratorUtil;
+import ru.modulkassa.apiClient.AssociationApiClient;
+import ru.modulkassa.apiClient.KkmApiClient;
+import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.apiClient.V2DocApiClient;
+import ru.modulkassa.common.constants.DocType;
+import ru.modulkassa.common.constants.KKM;
+import ru.modulkassa.common.constants.Reason;
+import ru.modulkassa.common.constants.RetailPointType;
+import ru.modulkassa.common.constants.State;
+import ru.modulkassa.dto.iShopDocument.Association;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentCreateResponse;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.dto.retailPoint.RetailPoint;
+import ru.modulkassa.fixture.IShopDocumentFixture;
+import ru.modulkassa.fixture.RetailPointFixture;
+import ru.modulkassa.util.FakerDataGenerator;
+import ru.modulkassa.util.Helper;
 
-import static ru.modulkassa.util.HelperUtil.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static ru.modulkassa.util.Helper.iShopDocumentFiscalInfoAsserts;
+import static ru.modulkassa.util.Helper.iShopDocumentPaymentsAsserts;
+import static ru.modulkassa.util.Helper.iShopDocumentPositionsAsserts;
+import static ru.modulkassa.util.Helper.iShopDocumentRootAsserts;
+import static ru.modulkassa.util.Helper.iShopDocumentStatusAsserts;
 
-/** Тестирование End Point {{base_url}}/fn/v2/doc */
+/**
+ * Тестирование End Point {{base_url}}/fn/v2/doc
+ */
 public class V2DocTest extends UserAdminBaseAPITest {
 
-    protected RetailPoint retailPoint;
-    protected AssociationInfo association;
+	protected RetailPoint retailPoint;
+	protected Association association;
+	protected String kkmSlotIdFn1_2;
+	protected KKM fn1_2 = KKM.FN1_2;
 
-    @Override
-    @BeforeEach
-    public void setUp() {
-        super.setUp();
-        retailPoint = RandomObjectGeneratorUtil.getRetailPoint();
-        retailPoint.getSettings()
-                .setFiscalServiceEnabled(true);
+	@Override
+	@BeforeEach
+	public void setUp() {
+		super.setUp();
+		retailPoint = RetailPointFixture.getRetailPoint();
+		retailPoint.getSettings().setFiscalServiceEnabled(true);
+		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY, retailPoint);
+		association = AssociationApiClient.createAssociationForRetailPoint(user, retailPoint);
+		kkmSlotIdFn1_2 = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_2);
+	}
 
-        ApiHandlerUtil.createBlankRetailPoint(user, retailPoint);
-        association = ApiHandlerUtil.createAssociationForRetailPoint(user, retailPoint);
-    }
+	@Test
+	@Description("Проверка ответа от сервера после отправки запроса на создание чека")
+	public void createIShopDocumentTest() {
+		IShopDocumentRequest iShopDocumentRequest = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentCreateResponse response = V2DocApiClient.createIShopDocumentByV2Doc(iShopDocumentRequest, association);
 
-    @Test
-    @Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
-    public void iShopCheckSaleTest() {
-        iShopCheckTest(CheckDocType.SALE);
-    }
+		assertThat(response.getStatus()).isEqualTo(State.QUEUED.name());
+		assertThat(response.getFnState()).isEqualTo("ASSOCIATED");
+		assertThat(response.getFiscalInfo()).isNull();
+		assertThat(response.getFailureInfo()).isNull();
+		assertThat(response.getMessage()).isEqualTo("Document queued for printing");
+		assertThat(Helper.isValidTimestampFormat(response.getTimeStatusChanged())).isTrue();
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
-    public void iShopCheckReturnTest() {
-        iShopCheckTest(CheckDocType.RETURN);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
+	public void iShopCheckSaleTest() {
+		iShopCheckTest(DocType.SALE, IShopDocumentFixture.getIShopDocumentCheque());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
-    public void iShopCheckBuyTest() {
-        iShopCheckTest(CheckDocType.BUY);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
+	public void iShopCheckReturnTest() {
+		iShopCheckTest(DocType.RETURN, IShopDocumentFixture.getIShopDocumentCheque());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
-    public void iShopCheckBuyReturnTest() {
-        iShopCheckTest(CheckDocType.BUY_RETURN);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
+	public void iShopCheckBuyTest() {
+		iShopCheckTest(DocType.BUY, IShopDocumentFixture.getIShopDocumentCheque());
+	}
 
-    private void iShopCheckTest(CheckDocType docType) {
-        KKM kkm = KKM.BFR_1_05;
-        String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentCheque();
-        iShopDocument.setDocType(docType.name());
-        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
-        ApiHandlerUtil.unblockSlotId(admin, slotId);
+	@Test
+	@Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
+	public void iShopCheckBuyReturnTest() {
+		iShopCheckTest(DocType.BUY_RETURN, IShopDocumentFixture.getIShopDocumentCheque());
+	}
 
-        IShopDocumentFiscalled actual = ApiHandlerUtil
-                .getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
+	public void iShopCheckSaleCorrectionTest() {
+		iShopCheckTest(DocType.SALE_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
 
-        iShopDocumentRootAsserts(actual, iShopDocument);
-        iShopDocumentPositionsAsserts(actual, iShopDocument);
-        iShopDocumentFiscalInfoAsserts(actual, iShopDocument, docType.getFiscalName(), kkm);
-        iShopDocumentStatusAsserts(actual, iShopDocument);
-        iShopDocumentPaymentsAsserts(actual, iShopDocument);
-        iShopOfdReceiptAssert(actual);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
+	public void iShopCheckSaleReturnCorrectionTest() {
+		iShopCheckTest(DocType.SALE_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
-    public void iShopCheckSaleCorrectionTest() {
-        iShopCheckTest(CheckCorrectionDocType.SALE_CORRECTION);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
+	public void iShopCheckBuyCorrectionTest() {
+		iShopCheckTest(DocType.BUY_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
-    public void iShopCheckBuyCorrectionTest() {
-        iShopCheckTest(CheckCorrectionDocType.BUY_CORRECTION);
-    }
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
+	public void iShopCheckBuyReturnCorrectionTest() {
+		;
+		iShopCheckTest(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
-    public void iShopCheckSaleReturnCorrectionTest() {
-        iShopCheckTest(CheckCorrectionDocType.SALE_RETURN_CORRECTION);
-    }
+	private void iShopCheckTest(DocType docType, IShopDocumentRequest document) {
+		document.setDocType(docType.name());
+		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
+		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);
+		IShopDocumentFiscalized actual = ru.modulkassa.apiClient.IShopDocument
+				.getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
 
-    @Test
-    @Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
-    public void iShopCheckBuyReturnCorrectionTest() {
-        iShopCheckTest(CheckCorrectionDocType.BUY_RETURN_CORRECTION);
-    }
+		iShopDocumentRootAsserts(actual, document);
+		iShopDocumentPositionsAsserts(actual, document);
+		iShopDocumentFiscalInfoAsserts(actual, document, docType.getKkmName(), fn1_2);
+		iShopDocumentStatusAsserts(actual, document);
+		iShopDocumentPaymentsAsserts(actual, document);
+	}
 
-    private void iShopCheckTest(CheckCorrectionDocType docType) {
-        KKM kkm = KKM.BFR_1_2;
-        String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, kkm);
+	@Test
+	@Description("Успешное создание чека коррекци, если в теле correctionInfo documentNum:null и reason:'INDEPENDENT'")
+	public void documentNumCanBeNullIfReasonIndependentTest() {
+		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentChequeCorrection();
+		document.getCorrectionInfo()
+				.setDocumentNum(null)
+				.setReason(Reason.INDEPENDENT.name());
 
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        iShopDocument.setDocType(docType.name());
-        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
-        ApiHandlerUtil.unblockSlotId(admin, slotId);
-        IShopDocumentFiscalled actual = ApiHandlerUtil
-                .getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
+		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
+		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);
+		IShopDocumentFiscalized response = ru.modulkassa.apiClient.IShopDocument
+				.getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
 
-        iShopDocumentRootAsserts(actual, iShopDocument);
-        iShopDocumentPositionsAsserts(actual, iShopDocument);
-        iShopDocumentFiscalInfoAsserts(actual, iShopDocument, docType.getFiscalName(), kkm);
-        iShopDocumentStatusAsserts(actual, iShopDocument);
-    }
-
-    @Test
-    @Description("Успешное создание чека коррекци, если в теле correctionInfo documentNum:null и reason:'INDEPENDENT'")
-    public void documentNumCanBeNullIfReasonIndependentTest() {
-        String slotId = ApiHandlerUtil.bindKKMToRetailPoint(user, admin, retailPoint, KKM.BFR_1_2);
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        iShopDocument.getCorrectionInfo().setDocumentNum(null);
-        iShopDocument.getCorrectionInfo().setReason(Reason.INDEPENDENT.name());
-
-        ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
-        ApiHandlerUtil.unblockSlotId(admin, slotId);
-        IShopDocumentFiscalled actual = ApiHandlerUtil
-                .getFirstIShopDocumentAfterWaitStateBe(user, retailPoint, State.COMPLETED);
-
-        Assertions.assertThat(actual.getCorrectionInfoDTO()).isEqualTo(iShopDocument.getCorrectionInfo());
-    }
-
-    @Test
-    @Description("Проверка ответа от сервера после отправки запроса на создание чека")
-    public void createIShopDocumentTest() {
-        IShopDocument iShopDocument = RandomObjectGeneratorUtil.getAPIIShopDocumentChequeCorrection();
-        AfterSendIShopDocument response = ApiHandlerUtil.createIShopDocumentByV2Doc(iShopDocument, association);
-
-        Assertions.assertThat(response.getStatus()).isEqualTo(State.QUEUED.name());
-        Assertions.assertThat(response.getFnState()).isEqualTo("ASSOCIATED");
-        Assertions.assertThat(response.getFiscalInfo()).isNull();
-        Assertions.assertThat(response.getFailureInfo()).isNull();
-        Assertions.assertThat(response.getMessage()).isEqualTo("Document queued for printing");
-        Assertions.assertThat(HelperUtil.isValidTimestampFormat(response.getTimeStatusChanged())).isTrue();
-    }
+		assertThat(response.getCorrectionInfoDTO()).isEqualTo(document.getCorrectionInfo());
+	}
 }

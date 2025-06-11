@@ -3,27 +3,27 @@ package ui.base;
 import io.qameta.allure.Description;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import ru.modulkassa.apiClient.UserApiClient;
 import ru.modulkassa.common.constants.Role;
-import ru.modulkassa.dto.request.User;
-import ru.modulkassa.util.ApiHandlerUtil;
+import ru.modulkassa.dto.user.User;
 
 abstract public class UserAdminBaseUITest extends UserBaseUITest {
 
-    protected User admin;
+	protected User admin;
 
-    @Override
-    @BeforeEach
-    @Description("Создание аккаунта администратора")
-    public void setUp() {
-        super.setUp();
-        admin = ApiHandlerUtil.createUser(Role.ADMIN, Role.APIUSER);
-    }
+	@Override
+	@BeforeEach
+	@Description("Создание аккаунта администратора")
+	public void setUp() {
+		super.setUp();
+		admin = UserApiClient.createUser(Role.ADMIN, Role.APIUSER);
+	}
 
-    @Override
-    @AfterEach
-    @Description("Удаление аккаунта администратора")
-    public void tearDown() {
-        ApiHandlerUtil.deleteUser(admin);
-        super.tearDown();
-    }
+	@Override
+	@AfterEach
+	@Description("Удаление аккаунта администратора")
+	public void tearDown() {
+		UserApiClient.deleteUser(admin);
+		super.tearDown();
+	}
 }

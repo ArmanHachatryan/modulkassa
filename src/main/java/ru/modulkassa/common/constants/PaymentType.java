@@ -7,11 +7,11 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PaymentType {
 
-    CASH("Наличный"),
-    CARD("Безналичный"),
-    PREPAID("Предоплата (зачет аванса и/или предыдущих платежей)"),
-    POSTPAY("Постоплата (кредит)"),
-    OTHER("Другой");
+	CASH("Наличный"),
+	CARD("Безналичный"),
+	PREPAID("Предоплата (зачет аванса и/или предыдущих платежей)"),
+	POSTPAY("Постоплата (кредит)"),
+	OTHER("Другой");
 
-    private final String ruName;
+	private final String ruName;
 }

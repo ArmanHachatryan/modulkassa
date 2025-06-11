@@ -1,0 +1,102 @@
+package ru.modulkassa.fixture;
+
+import ru.modulkassa.common.constants.Measure;
+import ru.modulkassa.common.constants.PaymentObject;
+import ru.modulkassa.common.constants.VatTag;
+import ru.modulkassa.dto.iShopDocument.CorrectionInfo;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.dto.iShopDocument.InventPosition;
+import ru.modulkassa.dto.iShopDocument.MoneyPosition;
+import ru.modulkassa.util.FakerDataGenerator;
+import ru.modulkassa.util.Helper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class IShopDocumentFixture {
+
+	public static IShopDocumentRequest getIShopDocumentCheque() {
+		String docType = FakerDataGenerator.generateChequeDocType().name();
+		String taxMode = FakerDataGenerator.generateTaxMode().name();
+		List<InventPosition> inventPositionsArray = getInventPositions();
+		List<MoneyPosition> moneyPositionArrayList = getMoneyPositions(inventPositionsArray);
+
+		return IShopDocumentRequest.builder()
+				.id(FakerDataGenerator.generateGUID())
+				.docNum(FakerDataGenerator.generateGUID())
+				.docType(docType)
+				.checkoutDateTime(FakerDataGenerator.generateCurrentIsoTimestamp())
+				.email(FakerDataGenerator.generateEmail())
+				.printReceipt(FakerDataGenerator.generateBoolean())
+				.cashierName(FakerDataGenerator.generateUserFullName())
+				.taxMode(taxMode)
+				.inventPositions(inventPositionsArray)
+				.moneyPositions(moneyPositionArrayList)
+				.build();
+	}
+
+	public static IShopDocumentRequest getIShopDocumentChequeCorrection() {
+		String docType = FakerDataGenerator.generateChequeCorrectionDocType().name();
+		CorrectionInfo correctionInfo = getCorrectionInfo();
+		IShopDocumentRequest document = getIShopDocumentCheque();
+		document.setDocType(docType);
+		document.setCorrectionInfo(correctionInfo);
+		return document;
+	}
+
+	public static CorrectionInfo getCorrectionInfo() {
+		String reason = FakerDataGenerator.generateReason().name();
+		String fiscalSign = FakerDataGenerator.generateBoolean()
+				? FakerDataGenerator.generateFiscalSign() : null;
+
+		return CorrectionInfo.builder()
+				.documentDate(FakerDataGenerator.generateCurrentIsoTimestamp())
+				.documentNum(FakerDataGenerator.generateDocumentNum())
+				.reason(reason)
+				.fiscalSign(fiscalSign)
+				.build();
+	}
+
+	private static InventPosition getInventPosition() {
+		return InventPosition.builder()
+				.barcode(FakerDataGenerator.generateBarcode())
+				.name(FakerDataGenerator.generateItemName())
+				.measure(FakerDataGenerator.generateEnumValue(Measure.class).name())
+				.price(FakerDataGenerator.generatePrice())
+				.quantity(FakerDataGenerator.generateWholeQuantity())
+				.vatTag(FakerDataGenerator.generateEnumValue(VatTag.class).getValue())
+				.paymentObject(FakerDataGenerator.generateEnumValue(PaymentObject.class).name())
+				.paymentMethod(FakerDataGenerator.generatePaymentMethod().name())
+				.agentInfo(null)
+				.supplierInfo(null)
+				.build();
+	}
+
+	private static List<InventPosition> getInventPositions() {
+		List<InventPosition> inventPositionArrayList = new ArrayList<>();
+		for (int i = 0; i < FakerDataGenerator.generateWholeQuantity(); i++) {
+			inventPositionArrayList.add(getInventPosition());
+		}
+		return inventPositionArrayList;
+	}
+
+	private static List<MoneyPosition> getMoneyPositions(List<InventPosition> inventPositionArray) {
+		List<MoneyPosition> moneyPositions = new ArrayList<>();
+		double sum = 0.0;
+		for (var inventPosition : inventPositionArray) {
+			sum += inventPosition.getPrice() * inventPosition.getQuantity();
+		}
+		sum = Helper.round(sum, 2);
+
+		MoneyPosition moneyPosition = getMoneyPosition(sum);
+		moneyPositions.add(moneyPosition);
+		return moneyPositions;
+	}
+
+	private static MoneyPosition getMoneyPosition(double sum) {
+		return MoneyPosition.builder()
+				.sum(sum)
+				.paymentType(FakerDataGenerator.generatePaymentType().name())
+				.build();
+	}
+}

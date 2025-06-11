@@ -1,0 +1,31 @@
+package ru.modulkassa.fixture;
+
+import ru.modulkassa.common.constants.ContragentRole;
+import ru.modulkassa.dtoFront.contragent.ContragentFormData;
+import ru.modulkassa.util.FakerDataGenerator;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class ContragentFixture {
+
+	public static ContragentFormData generateFormData() {
+		List<String> listRoles = new ArrayList<>();
+		Collections.addAll(listRoles, ContragentRole.CASHIER.getRuName(), ContragentRole.CUSTOMER.getRuName(),
+				ContragentRole.EMPLOYEE.getRuName(), ContragentRole.ADMINISTRATOR.getRuName(),
+				ContragentRole.SERVICE_PROVIDER.getRuName(), ContragentRole.PROVIDER.getRuName());
+
+		return ContragentFormData.builder()
+				.name(FakerDataGenerator.generateUserFullName())
+				.password(FakerDataGenerator.generateContragentPassword())
+				.position(FakerDataGenerator.generatePosition())
+				.inn(FakerDataGenerator.generateIndividualInn())
+				.kpp(FakerDataGenerator.generateKPP())
+				.address(FakerDataGenerator.generateAddress())
+				.phone(FakerDataGenerator.generateNumber())
+				.role(listRoles)
+				.status(FakerDataGenerator.generateContragentStatus())
+				.build();
+	}
+}

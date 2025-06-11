@@ -7,6 +7,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum RetailPointType {
 
-    BLANK,
-    DEMO
+	BLANK,
+	DEMO,
+	SHARE,
+	EMPTY,
+	COPY
 }
