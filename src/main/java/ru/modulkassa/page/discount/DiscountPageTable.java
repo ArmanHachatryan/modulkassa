@@ -40,15 +40,15 @@ public class DiscountPageTable {
 		return this;
 	}
 
-	public String getCode(int row) {
+	private String getCode(int row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 2)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getName(int row) {
+	private String getName(int row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 3)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getSize(int row) {
+	private String getSize(int row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 4)).shouldBe(Condition.visible).getText();
 	}
 

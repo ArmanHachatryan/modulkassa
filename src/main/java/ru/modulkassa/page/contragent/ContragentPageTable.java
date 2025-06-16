@@ -37,15 +37,15 @@ public class ContragentPageTable extends BasePage<ContragentPageTable> {
 		return this;
 	}
 
-	public String getName(int row) {
+	private String getName(int row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 2)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getStatus(int row) {
+	private String getStatus(int row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 3)).shouldBe(Condition.visible).getText();
 	}
 
-	public List<String> getRole(int row) {
+	private List<String> getRole(int row) {
 		List<String> roles = new ArrayList<>(
 				Arrays.stream($x(String.format(column, row + SKIP_SEARCH_FIELD, 4))
 								.shouldBe(Condition.visible)

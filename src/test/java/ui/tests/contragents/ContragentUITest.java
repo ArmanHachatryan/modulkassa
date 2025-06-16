@@ -14,6 +14,7 @@ import ru.modulkassa.dtoFront.contragent.ContragentTableRowData;
 import ru.modulkassa.fixture.ContragentFixture;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.page.contragent.ContragentPage;
+import ru.modulkassa.page.contragent.ContragentPageAddLayer;
 import ru.modulkassa.util.FakerDataGenerator;
 import ui.base.UserBaseUITest;
 
@@ -111,6 +112,43 @@ public class ContragentUITest extends UserBaseUITest {
 	}
 
 	@Test
+	@Description("Редактирование контрагента Администратор после создания точки продаж с типом BLANK")
+	public void editContragentTest() {
+		ContragentFormData expectedContragentFormData = ContragentFormData.builder()
+				.role(ContragentFixture.generateListRoles(ContragentRole.EMPLOYEE, ContragentRole.ADMINISTRATOR))
+				.name(FakerDataGenerator.generateUserFullName())
+				.password(FakerDataGenerator.generateContragentPassword())
+				.position(FakerDataGenerator.generatePosition())
+				.status(ContragentStatus.ACTIVE.getRuName())
+				.inn(FakerDataGenerator.generateIndividualInn())
+				.build();
+
+		ContragentFormData contragentFormDataBeforeEdit = contragentPage
+				.goToTable()
+				.clickOnContragent(ContragentRole.ADMINISTRATOR.getRuName())
+				.parseForm();
+
+		contragentPage
+				.goToTable()
+				.clickOnContragent(ContragentRole.ADMINISTRATOR.getRuName())
+				.titleIsDisplayed()
+				.inputNameField(expectedContragentFormData.getName())
+				.inputPasswordField(expectedContragentFormData.getPassword())
+				.inputPositionField(expectedContragentFormData.getPosition())
+				.inputINNField(expectedContragentFormData.getInn())
+				.clickSaveButton();
+
+		ContragentFormData contragentFormDataAfterEdit = contragentPage
+				.goToTable()
+				.waitFor()
+				.clickOnContragent(expectedContragentFormData.getName())
+				.parseForm();
+
+		assertThat(contragentFormDataAfterEdit).isEqualTo(expectedContragentFormData);
+		assertThat(contragentFormDataAfterEdit).isNotEqualTo(contragentFormDataBeforeEdit);
+	}
+
+	@Test
 	@Description("Найти контрагента с помощью поля для поиска")
 	public void searchContragentTest() {
 		String name = FakerDataGenerator.generateUserFullName();
@@ -132,5 +170,52 @@ public class ContragentUITest extends UserBaseUITest {
 		assertThat(contragentTableData.size()).isEqualTo(1);
 		assertThat(contragentTableRowData.getName()).isEqualTo(name);
 		assertThat(contragentTableRowData.getStatus()).isEqualTo(status);
+	}
+
+	@Test
+	@Description("Поля пароль и должность отображаются при выборе роли Кассир")
+	public void fieldPasswordAndPositionIsExistWhenRoleCashierTest() {
+		fieldPasswordAndPositionIsExistTest(ContragentRole.CASHIER);
+	}
+
+	@Test
+	@Description("Поля пароль и должность отображаются при выборе роли Администратор")
+	public void fieldPasswordAndPositionIsExistWhenRoleAdminTest() {
+		fieldPasswordAndPositionIsExistTest(ContragentRole.ADMINISTRATOR);
+	}
+
+	public void fieldPasswordAndPositionIsExistTest(ContragentRole contragentRole) {
+		ContragentPageAddLayer contragentPageAddLayer = contragentPage
+				.clickAddContragentButton()
+				.clickCloseButtonOnJoyRide();
+
+		assertThat(contragentPageAddLayer.getPasswordField().exists()).isEqualTo(false);
+		assertThat(contragentPageAddLayer.getPositionField().exists()).isEqualTo(false);
+
+		contragentPageAddLayer
+				.chooseContragentRole(contragentRole)
+				.checkAddLayerText();
+
+		assertThat(contragentPageAddLayer.getPasswordField().exists()).isEqualTo(true);
+		assertThat(contragentPageAddLayer.getPositionField().getValue()).isEqualTo(ContragentRole.CASHIER.getRuName());
+	}
+
+	@Test
+	@Description("Поля КПП, Адресс и Телефон отображаются при выборе роли Поставщик")
+	public void fieldKppAddressPhoneIsExistWhenRoleProviderTest() {
+		ContragentPageAddLayer contragentPageAddLayer = contragentPage
+				.clickAddContragentButton()
+				.clickCloseButtonOnJoyRide();
+
+		assertThat(contragentPageAddLayer.getKppField().exists()).isEqualTo(false);
+		assertThat(contragentPageAddLayer.getAddressField().exists()).isEqualTo(false);
+		assertThat(contragentPageAddLayer.getPhoneField().exists()).isEqualTo(false);
+
+		contragentPageAddLayer
+				.chooseContragentRole(ContragentRole.PROVIDER);
+
+		assertThat(contragentPageAddLayer.getKppField().exists()).isEqualTo(true);
+		assertThat(contragentPageAddLayer.getAddressField().exists()).isEqualTo(true);
+		assertThat(contragentPageAddLayer.getPhoneField().exists()).isEqualTo(true);
 	}
 }
