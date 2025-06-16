@@ -15,7 +15,7 @@ import static com.codeborne.selenide.Selenide.$x;
 public class ContragentPageAddLayer extends BasePage<ContragentPageAddLayer> {
 
 	protected static final String rolesCheckBox = "//span[text()='%s']";
-	protected static final SelenideElement title = $x("//h1[text()='Добавление контрагента']");
+	private static final SelenideElement title = $x("//h1[text()='Добавление контрагента']");
 	protected static final SelenideElement rolesTitle = $x("//span[text()='Роль контрагента']");
 	protected static final SelenideElement dataTitle = $x("//span[text()='Данные контрагента']");
 	protected static final SelenideElement nameDescription = $x("//div[contains(text(), 'Укажите')]");
@@ -116,5 +116,25 @@ public class ContragentPageAddLayer extends BasePage<ContragentPageAddLayer> {
 		inputAddressField(contragentFormData.getAddress());
 		inputPhoneField(contragentFormData.getPhone());
 		return this;
+	}
+
+	public SelenideElement getPasswordField() {
+		return passwordField;
+	}
+
+	public SelenideElement getPositionField() {
+		return positionField;
+	}
+
+	public SelenideElement getKppField() {
+		return kppField;
+	}
+
+	public SelenideElement getAddressField() {
+		return addressField;
+	}
+
+	public SelenideElement getPhoneField() {
+		return phoneField;
 	}
 }

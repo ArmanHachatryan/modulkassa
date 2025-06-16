@@ -22,6 +22,4 @@ public class CreateChequePage extends DocumentPage {
 		Assertions.assertThat(result).isTrue();
 		return this;
 	}
-
-
 }

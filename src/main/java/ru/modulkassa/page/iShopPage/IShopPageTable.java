@@ -23,23 +23,23 @@ public class IShopPageTable extends BasePage<IShopPageTable> {
 	private static final SelenideElement counter = $x("//div[@class='table-caption__counter']");
 	private final static int SKIP_SEARCH_FIELD = 1;
 
-	public String getDocumentDate(Integer row) {
+	private String getDocumentDate(Integer row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 1)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getDocumentType(Integer row) {
+	private String getDocumentType(Integer row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 2)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getDocumentNumber(Integer row) {
+	private String getDocumentNumber(Integer row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 3)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getDocumentSum(Integer row) {
+	private String getDocumentSum(Integer row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 4)).shouldBe(Condition.visible).getText();
 	}
 
-	public String getDocumentStatus(Integer row) {
+	private String getDocumentStatus(Integer row) {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 5)).shouldBe(Condition.visible).getText();
 	}
 

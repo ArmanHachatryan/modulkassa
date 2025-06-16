@@ -12,11 +12,13 @@ import java.util.Objects;
 
 import static com.codeborne.selenide.Selenide.$$x;
 import static com.codeborne.selenide.Selenide.$x;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContragentPageEditLayer extends ContragentPageAddLayer {
 
-	protected static final SelenideElement checkedSwitch = $x("//input[@type='radio' and @checked]");
-	protected static final ElementsCollection checkedRoles = $$x("//label[@data-checked='true']/span");
+	private static final SelenideElement checkedSwitch = $x("//input[@type='radio' and @checked]");
+	private static final ElementsCollection checkedRoles = $$x("//label[@data-checked='true']/span");
+	private static final SelenideElement title = $x("//h1[text()='Редактирование контрагента']");
 
 	private List<String> getRoles() {
 		List<String> roles = new ArrayList<>();
@@ -25,6 +27,11 @@ public class ContragentPageEditLayer extends ContragentPageAddLayer {
 		}
 
 		return roles;
+	}
+
+	public ContragentPageEditLayer titleIsDisplayed() {
+		assertThat(title.shouldBe(Condition.visible).isDisplayed()).isTrue();
+		return this;
 	}
 
 	public ContragentFormData parseForm() {
