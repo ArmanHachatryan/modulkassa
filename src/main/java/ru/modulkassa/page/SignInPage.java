@@ -9,10 +9,10 @@ import static ru.modulkassa.common.Environment.BASE_URL;
 
 public class SignInPage extends BasePage<SignInPage> {
 
-	private final SelenideElement emailField = $x("//input[@name='email']");
-	private final SelenideElement passwordField = $x("//input[@name='password']");
-	private final SelenideElement submitButton = $x("//button[@type='submit']");
-	String signInPageUrl = BASE_URL + "/signin";
+	private static final SelenideElement emailField = $x("//input[@name='email']");
+	private static final SelenideElement passwordField = $x("//input[@name='password']");
+	private static final SelenideElement submitButton = $x("//button[@type='submit']");
+	private static final String signInPageUrl = BASE_URL + "/signin";
 
 	public SignInPage() {
 		open(signInPageUrl);
