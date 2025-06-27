@@ -11,7 +11,7 @@ public class UserFixture {
 		return User.builder()
 				.email(FakerDataGenerator.generateEmail())
 				.password(FakerDataGenerator.generatePassword())
-				.phone(FakerDataGenerator.generateNumber())
+				.phone(FakerDataGenerator.generateNumber("+7"))
 				.userName(FakerDataGenerator.generateUserFullName())
 				.userCompanyName(FakerDataGenerator.generateCompanyName())
 				.build();

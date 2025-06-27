@@ -1,21 +1,23 @@
 package ru.modulkassa.page;
 
 import com.codeborne.selenide.Condition;
+import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import ru.modulkassa.page.signUp.SignUpPage;
 
 import static com.codeborne.selenide.Selenide.$x;
-import static com.codeborne.selenide.Selenide.open;
 import static ru.modulkassa.common.Environment.BASE_URL;
 
 public class SignInPage extends BasePage<SignInPage> {
-
 	private static final SelenideElement emailField = $x("//input[@name='email']");
 	private static final SelenideElement passwordField = $x("//input[@name='password']");
 	private static final SelenideElement submitButton = $x("//button[@type='submit']");
+	private static final SelenideElement registrationButton = $x("//a[text()='Зарегистрироваться']");
 	private static final String signInPageUrl = BASE_URL + "/signin";
 
-	public SignInPage() {
-		open(signInPageUrl);
+	public SignInPage openPage() {
+		Selenide.open(signInPageUrl);
+		return this;
 	}
 
 	public SignInPage setEmail(String email) {
@@ -38,5 +40,10 @@ public class SignInPage extends BasePage<SignInPage> {
 		setPassword(password);
 		clickSubmitButton();
 		return new StatisticPage();
+	}
+
+	public SignUpPage clickRegistrationButton() {
+		registrationButton.shouldBe(Condition.interactable).click();
+		return new SignUpPage();
 	}
 }

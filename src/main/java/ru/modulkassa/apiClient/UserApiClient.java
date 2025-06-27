@@ -27,7 +27,7 @@ public class UserApiClient {
 	public static User createUser(Role... roles) {
 		User user = createUser();
 		String userRoles = MongoDatabaseService.setRoles(user.getEmail(), roles);
-		logger.info(user.getEmail() + " roles=" + userRoles);
+		logger.info("For" + user.getEmail() + " added roles=" + userRoles);
 		return user;
 	}
 

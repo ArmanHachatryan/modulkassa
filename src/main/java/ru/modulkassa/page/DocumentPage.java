@@ -1,7 +1,7 @@
 package ru.modulkassa.page;
 
 import ru.modulkassa.page.createCheque.CreateChequePage;
-import ru.modulkassa.page.iShopPage.IShopPage;
+import ru.modulkassa.page.iShop.IShopPage;
 
 import static com.codeborne.selenide.Selenide.$x;
 

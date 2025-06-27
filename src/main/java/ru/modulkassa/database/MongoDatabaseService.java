@@ -15,7 +15,7 @@ public class MongoDatabaseService {
 			.createDatastore(MongoClients.create(MONGODB_CONNECTION_URL), DATABASE_NAME);
 
 	public static String setRoles(String email, Role... roles) {
-		UserEntity user = datastore.getCollection(UserEntity.class).find().filter(new Document("email", email)).first();
+		UserEntity user = findUserByEmail(email);
 		if (user != null) {
 			for (Role role : roles) {
 				user.getRoles().add(role.getName());
@@ -25,5 +25,12 @@ public class MongoDatabaseService {
 			throw new IllegalArgumentException("User with email " + email + " not found in MongoDb");
 		}
 		return user.getRoles().toString();
+	}
+
+	public static UserEntity findUserByEmail(String email) {
+		return datastore.getCollection(UserEntity.class)
+				.find()
+				.filter(new Document("email", email))
+				.first();
 	}
 }

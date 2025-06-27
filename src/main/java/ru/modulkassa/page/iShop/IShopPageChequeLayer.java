@@ -1,4 +1,4 @@
-package ru.modulkassa.page.iShopPage;
+package ru.modulkassa.page.iShop;
 
 public class IShopPageChequeLayer {
 }

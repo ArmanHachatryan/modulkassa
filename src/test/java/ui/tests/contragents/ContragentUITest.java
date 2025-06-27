@@ -33,6 +33,7 @@ public class ContragentUITest extends UserBaseUITest {
 		super.setUp();
 		retailPoint = RetailPointApiClient.createRetailPoint(user, RetailPointType.BLANK);
 		contragentPage = new SignInPage()
+				.openPage()
 				.logIn(user.getEmail(), user.getPassword())
 				.clickCloseButtonOnPopup()
 				.clickCloseButtonOnJoyRide()

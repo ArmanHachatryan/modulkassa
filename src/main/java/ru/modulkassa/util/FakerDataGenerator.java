@@ -65,7 +65,15 @@ public class FakerDataGenerator {
 	}
 
 	public static String generateUserFullName() {
-		return faker_ru.name().fullName();
+		return generateUserFirstName() + " " + generateUserLastName();
+	}
+
+	public static String generateUserFirstName() {
+		return faker_ru.name().firstName();
+	}
+
+	public static String generateUserLastName() {
+		return faker_ru.name().lastName();
 	}
 
 	public static String generateCompanyName() {

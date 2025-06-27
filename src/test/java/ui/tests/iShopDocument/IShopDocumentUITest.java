@@ -32,6 +32,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 		RetailPointApiClient.createRetailPoint(user, RetailPointType.DEMO, retailPoint);
 		kkmSlotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_2);
 		chequePage = new SignInPage()
+				.openPage()
 				.logIn(user.getEmail(), user.getPassword())
 				.clickCloseButtonOnPopup()
 				.clickCloseButtonOnJoyRide()
