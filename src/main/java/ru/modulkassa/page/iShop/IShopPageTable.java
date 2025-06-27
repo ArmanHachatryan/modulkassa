@@ -1,4 +1,4 @@
-package ru.modulkassa.page.iShopPage;
+package ru.modulkassa.page.iShop;
 
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;

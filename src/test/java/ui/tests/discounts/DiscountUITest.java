@@ -27,6 +27,7 @@ public class DiscountUITest extends UserBaseUITest {
 		super.setUp();
 		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY);
 		discountPage = new SignInPage()
+				.openPage()
 				.logIn(user.getEmail(), user.getPassword())
 				.clickCloseButtonOnPopup()
 				.clickCloseButtonOnJoyRide()
@@ -192,6 +193,8 @@ public class DiscountUITest extends UserBaseUITest {
 		discountPage
 				.goToTable()
 				.inputSearchField(firstDiscountBeforeSearch.getName());
+
+		discountPage.waitFor();
 
 		List<DiscountTableRowData> discountsAfterSearch = discountPage.goToTable().parseTable();
 		DiscountTableRowData searchedDiscount = discountsAfterSearch.get(0);

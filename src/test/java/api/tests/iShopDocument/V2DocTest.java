@@ -110,7 +110,6 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
 	public void iShopCheckBuyReturnCorrectionTest() {
-		;
 		iShopCheckTest(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 

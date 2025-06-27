@@ -14,6 +14,7 @@ public class UserEntity {
 	@Id
 	private String id;
 	private String userFullName;
+	private String userCompanyName;
 	private String phone;
 	private DateTimeInfoEntity creationDate;
 	private String email;
@@ -21,6 +22,7 @@ public class UserEntity {
 	private String activationToken;
 	private boolean activated;
 	private boolean blocked;
+	private Integer failedLoginCounter;
 	private String plan;
 	private boolean isChangePasswordRequired;
 	private String companyId;

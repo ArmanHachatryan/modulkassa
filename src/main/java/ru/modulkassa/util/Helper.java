@@ -11,8 +11,12 @@ import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
 import ru.modulkassa.dto.iShopDocument.InventPosition;
 import ru.modulkassa.dto.iShopDocument.Status;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -117,5 +121,11 @@ public class Helper {
 		return new BigDecimal(value)
 				.stripTrailingZeros()
 				.toPlainString();
+	}
+
+	public static boolean isFilesIdentical(File file1, File file2) throws IOException {
+		byte[] bytes1 = Files.readAllBytes(file1.toPath());
+		byte[] bytes2 = Files.readAllBytes(file2.toPath());
+		return Arrays.equals(bytes1, bytes2);
 	}
 }
