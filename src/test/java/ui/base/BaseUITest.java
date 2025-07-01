@@ -20,7 +20,6 @@ abstract public class BaseUITest extends BaseApiTest {
 		Configuration.browserSize = "1920x1080";
 		Configuration.timeout = 7000;
 		SelenideLogger.addListener("AllureSelenide", new AllureSelenide());
-//		Configuration.downloadsFolder = "target/downloads";
 	}
 
 	@AfterEach
