@@ -4,7 +4,6 @@ import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.modulkassa.common.constants.HttpStatus;
 import ru.modulkassa.common.constants.State;
 import ru.modulkassa.dto.iShopDocument.Association;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
@@ -17,6 +16,7 @@ import ru.modulkassa.dto.user.User;
 import ru.modulkassa.service.IShopDocumentService;
 import ru.modulkassa.service.V2DocService;
 
+import static ru.modulkassa.common.constants.HttpStatus.BAD_REQUEST;
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 
 public class IShopDocument {
@@ -69,7 +69,7 @@ public class IShopDocument {
 
 	public static IShopDocumentBadResponse createBadIShopDocument(IShopDocumentRequest document, Association association) {
 		IShopDocumentBadResponse response = V2DocService
-				.createIShopDocumentByV2Doc(association, document, HttpStatus.BAD_REQUEST)
+				.createIShopDocumentByV2Doc(association, document, BAD_REQUEST)
 				.as(IShopDocumentBadResponse.class);
 
 		logger.info(response.toString());

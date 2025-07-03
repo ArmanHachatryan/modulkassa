@@ -35,6 +35,18 @@ public class AtolDocumentFixture {
 				.build();
 	}
 
+	public static AtolDocument getAtolV4ChequeDocument() {
+		AtolDocument document = AtolDocument.builder()
+				.timestamp(FakerDataGenerator.generateDateTime())
+				.external_id(FakerDataGenerator.generateGUID())
+				.receipt(getReceipt())
+				.build();
+
+		document.getReceipt().getItems()
+				.forEach(x -> x.setPayment_object(FakerDataGenerator.generatePaymentObjectForAtolV4()));
+		return document;
+	}
+
 	public static AtolDocument getAtolChequeCorrectionDocument() {
 		AtolDocument document = getAtolChequeDocument();
 		CorrectionInfo correctionInfo = IShopDocumentFixture.getCorrectionInfo();
@@ -83,7 +95,7 @@ public class AtolDocumentFixture {
 				.measure(FakerDataGenerator.generateMeasureForAtol())
 				.sum(sum)
 				.payment_method(FakerDataGenerator.generatePaymentMethod().name().toLowerCase())
-				.payment_object(FakerDataGenerator.generatePaymentObjectForAtol())
+				.payment_object(FakerDataGenerator.generatePaymentObjectForAtolV5())
 				.vat(getVat())
 				.build();
 	}

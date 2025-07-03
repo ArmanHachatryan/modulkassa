@@ -242,8 +242,12 @@ public class FakerDataGenerator {
 		return generateEnumValue(Measure.class).getAtol();
 	}
 
-	public static Integer generatePaymentObjectForAtol() {
-		return generateEnumValue(PaymentObject.class).getAtol();
+	public static Integer generatePaymentObjectForAtolV5() {
+		return generateEnumValue(PaymentObject.class).getAtolV5();
+	}
+
+	public static String generatePaymentObjectForAtolV4() {
+		return generateEnumValue(PaymentObject.class).name().toLowerCase();
 	}
 
 	public static String generateVatForAtol() {

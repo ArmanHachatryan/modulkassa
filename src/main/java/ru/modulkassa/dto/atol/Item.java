@@ -13,6 +13,6 @@ public class Item {
 	private Integer measure;
 	private Double sum;
 	private String payment_method;
-	private Integer payment_object;
+	private Object payment_object;
 	private Vat vat;
 }

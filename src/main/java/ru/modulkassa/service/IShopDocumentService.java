@@ -24,7 +24,6 @@ public class IShopDocumentService {
 				.queryParam("sortDirection", "desc")
 				.get(BASE_URL + "/api/fn/v1/retail-point/" + retailPoint.getId() + "/docs")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
