@@ -15,7 +15,6 @@ public class AssociationService {
 				.when()
 				.post(BASE_URL + "/api/fn/v1/associate/" + retailPointId)
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}

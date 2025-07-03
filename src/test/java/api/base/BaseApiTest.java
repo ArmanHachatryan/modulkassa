@@ -14,8 +14,9 @@ abstract public class BaseApiTest {
 	private static final Logger logger = LoggerFactory.getLogger(BaseApiTest.class);
 
 	@BeforeEach
-	@Description("Проксирование для отображения запросов в Charles Proxy")
+	@Description("Глобальная настройка RestAssured для отображения запросов в Charles Proxy и вывода логов в консоль")
 	protected void setUp() {
+		RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
 		if (isCharlesRunning()) {
 			RestAssured.proxy("localhost", 8888);
 			RestAssured.useRelaxedHTTPSValidation(); // Для HTTPS

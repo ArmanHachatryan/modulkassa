@@ -19,7 +19,6 @@ public class ContragentService {
 				.queryParam("count", 10)
 				.get(BASE_URL + "/api/v1/retail-point/" + retailPoint.getId() + "/catalog/CONTRACTOR")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}

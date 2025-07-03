@@ -21,7 +21,6 @@ public class RetailPointService {
 				.body(retailPoint)
 				.post(BASE_URL + "/api/v1/retail-points?type=" + type)
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -34,7 +33,6 @@ public class RetailPointService {
 				.when()
 				.post(BASE_URL + "/api/v1/pos-user?posLinkToken=" + posLinkToken)
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}

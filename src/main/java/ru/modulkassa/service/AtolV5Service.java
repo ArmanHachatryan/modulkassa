@@ -13,7 +13,7 @@ import ru.modulkassa.fixture.AtolDocumentFixture;
 import static io.restassured.RestAssured.given;
 import static ru.modulkassa.common.Environment.BASE_URL;
 
-public class AtolService {
+public class AtolV5Service {
 
 	public static Response getAtolV5Token(User user, HttpStatus status) {
 		AtolCredentialRequest atolCredentialRequest = AtolDocumentFixture.getAtolCreds(user);
@@ -24,8 +24,6 @@ public class AtolService {
 				.body(atolCredentialRequest)
 				.post(BASE_URL + "/api/fn/possystem/v5/getToken")
 				.then()
-				.log()
-				.ifValidationFails()
 				.statusCode(status.getCode())
 				.extract()
 				.response();
@@ -41,8 +39,6 @@ public class AtolService {
 				.queryParam("token", atolTokenCreateResponse.getToken())
 				.post(BASE_URL + "/api/fn/possystem/v5/" + retailPoint.getId() + "/" + docType)
 				.then()
-				.log()
-				.ifValidationFails()
 				.statusCode(status.getCode())
 				.extract()
 				.response();
@@ -57,8 +53,6 @@ public class AtolService {
 				.queryParam("token", atolTokenCreateResponse.getToken())
 				.get(BASE_URL + "/api/fn/possystem/v5/" + retailPoint.getId() + "/report/" + remoteId)
 				.then()
-				.log()
-				.ifValidationFails()
 				.statusCode(status.getCode())
 				.extract()
 				.response();

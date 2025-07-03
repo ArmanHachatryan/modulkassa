@@ -17,7 +17,6 @@ public class UserService {
 				.when()
 				.delete(BASE_URL + "/api/v1/user")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -29,7 +28,6 @@ public class UserService {
 				.body(body)
 				.post(BASE_URL + "/api/v1/web-user")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -43,7 +41,6 @@ public class UserService {
 				.body(tariff)
 				.post(BASE_URL + "/api/v2/admin/user/" + user.getEmail() + "/feature-set")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}

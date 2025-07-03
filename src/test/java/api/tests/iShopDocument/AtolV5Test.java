@@ -4,7 +4,7 @@ import api.base.UserAdminBaseAPITest;
 import io.qameta.allure.Description;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.apiClient.AtolApiClient;
+import ru.modulkassa.apiClient.AtolV5ApiClient;
 import ru.modulkassa.apiClient.KkmApiClient;
 import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.common.constants.AtolStatus;
@@ -40,7 +40,7 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 		retailPoint = RetailPointFixture.getRetailPoint();
 		retailPoint.getSettings().setFiscalServiceEnabled(true);
 		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY, retailPoint);
-		atolTokenCreateResponse = AtolApiClient.getTokenAtolV5(user);
+		atolTokenCreateResponse = AtolV5ApiClient.getTokenAtolV5(user);
 	}
 
 	@Test
@@ -57,7 +57,7 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 		AtolDocument document = AtolDocumentFixture.getAtolChequeDocument();
 		String docType = FakerDataGenerator.generateChequeDocType().getAtolName();
 
-		AtolDocumentCreateResponse response = AtolApiClient.createAtolV5Document(atolTokenCreateResponse, retailPoint, docType, document);
+		AtolDocumentCreateResponse response = AtolV5ApiClient.createAtolV5Document(atolTokenCreateResponse, retailPoint, docType, document);
 
 		assertThat(Helper.isGuid(response.getUuid())).isTrue();
 		assertThat(Helper.isAtolTimestamp(response.getTimestamp())).isTrue();
@@ -115,11 +115,11 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 	public void fiscalIShopDocumentTest(DocType docType, AtolDocument document) {
 		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_2);
 
-		AtolDocumentCreateResponse response = AtolApiClient
+		AtolDocumentCreateResponse response = AtolV5ApiClient
 				.createAtolV5Document(atolTokenCreateResponse, retailPoint, docType.getAtolName(), document);
 
 		KkmApiClient.unblockSlotId(admin, slotId);
-		AtolReport report = AtolApiClient
+		AtolReport report = AtolV5ApiClient
 				.getAtolV5DocumentReportByUUID(retailPoint, response, atolTokenCreateResponse, AtolStatus.DONE);
 
 		Payload payload = report.getPayload();

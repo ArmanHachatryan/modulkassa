@@ -23,7 +23,6 @@ public class KkmService {
 				.body(KKMInfo)
 				.put(BASE_URL + "/api/v1/retail-point/" + retailPointId + "/kkm")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -36,7 +35,6 @@ public class KkmService {
 				.queryParam("fn", fn)
 				.get(BASE_URL + "/api/v1/bfr-server/slot/")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -47,7 +45,6 @@ public class KkmService {
 				.when()
 				.get(BASE_URL + "/api/v1/bfr-server/blocked-slots")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -58,7 +55,6 @@ public class KkmService {
 				.when()
 				.put(BASE_URL + "/api/v1/bfr-server/slot/" + slotId + "/unblock")
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}
@@ -72,7 +68,6 @@ public class KkmService {
 				.body(posLinkToken)
 				.put(BASE_URL + "/api/v1/retail-point/" + retailPointId)
 				.then()
-				.log().ifValidationFails()
 				.statusCode(status.getCode())
 				.extract().response();
 	}

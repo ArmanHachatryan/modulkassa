@@ -11,16 +11,16 @@ import ru.modulkassa.dto.atol.AtolReport;
 import ru.modulkassa.dto.atol.AtolTokenCreateResponse;
 import ru.modulkassa.dto.retailPoint.RetailPoint;
 import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.AtolService;
+import ru.modulkassa.service.AtolV5Service;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 
-public class AtolApiClient {
+public class AtolV5ApiClient {
 
-	private static final Logger logger = LoggerFactory.getLogger(AtolApiClient.class);
+	private static final Logger logger = LoggerFactory.getLogger(AtolV5ApiClient.class);
 
 	public static AtolTokenCreateResponse getTokenAtolV5(User user) {
-		AtolTokenCreateResponse response = AtolService.getAtolV5Token(user, SUCCESS).as(AtolTokenCreateResponse.class);
+		AtolTokenCreateResponse response = AtolV5Service.getAtolV5Token(user, SUCCESS).as(AtolTokenCreateResponse.class);
 		logger.info(response.toString());
 		return response;
 	}
@@ -28,7 +28,7 @@ public class AtolApiClient {
 	public static AtolDocumentCreateResponse createAtolV5Document(AtolTokenCreateResponse atolTokenCreateResponse, RetailPoint retailPoint,
 																  String docType, AtolDocument atolDocument) {
 
-		AtolDocumentCreateResponse response = AtolService
+		AtolDocumentCreateResponse response = AtolV5Service
 				.createAtolV5Document(atolTokenCreateResponse, retailPoint, docType, atolDocument, SUCCESS)
 				.as(AtolDocumentCreateResponse.class);
 
@@ -51,7 +51,7 @@ public class AtolApiClient {
 		String expectedStatus = status.getName();
 		for (int i = 0; i <= times; i++) {
 			Thread.sleep(1000);
-			atolReport = AtolService.getAtolV5DocumentReport(retailPoint, response.getUuid(), atolTokenCreateResponse, SUCCESS)
+			atolReport = AtolV5Service.getAtolV5DocumentReport(retailPoint, response.getUuid(), atolTokenCreateResponse, SUCCESS)
 					.as(AtolReport.class);
 
 			if (atolReport.getStatus().equals(expectedStatus)) break;
