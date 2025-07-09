@@ -18,7 +18,7 @@ public class IShopDocumentFixture {
 	public static IShopDocumentRequest getIShopDocumentCheque() {
 		String docType = FakerDataGenerator.generateChequeDocType().name();
 		String taxMode = FakerDataGenerator.generateTaxMode().name();
-		List<InventPosition> inventPositionsArray = getInventPositions();
+		List<InventPosition> inventPositionsArray = getInventPositions(FakerDataGenerator.generateDigit());
 		List<MoneyPosition> moneyPositionArrayList = getMoneyPositions(inventPositionsArray);
 
 		return IShopDocumentRequest.builder()
@@ -57,7 +57,7 @@ public class IShopDocumentFixture {
 				.build();
 	}
 
-	private static InventPosition getInventPosition() {
+	public static InventPosition getInventPosition() {
 		return InventPosition.builder()
 				.barcode(FakerDataGenerator.generateBarcode())
 				.name(FakerDataGenerator.generateItemName())
@@ -72,15 +72,15 @@ public class IShopDocumentFixture {
 				.build();
 	}
 
-	private static List<InventPosition> getInventPositions() {
+	public static List<InventPosition> getInventPositions(int inventCount) {
 		List<InventPosition> inventPositionArrayList = new ArrayList<>();
-		for (int i = 0; i < FakerDataGenerator.generateWholeQuantity(); i++) {
+		for (int i = 0; i < inventCount; i++) {
 			inventPositionArrayList.add(getInventPosition());
 		}
 		return inventPositionArrayList;
 	}
 
-	private static List<MoneyPosition> getMoneyPositions(List<InventPosition> inventPositionArray) {
+	public static List<MoneyPosition> getMoneyPositions(List<InventPosition> inventPositionArray) {
 		List<MoneyPosition> moneyPositions = new ArrayList<>();
 		double sum = 0.0;
 		for (var inventPosition : inventPositionArray) {

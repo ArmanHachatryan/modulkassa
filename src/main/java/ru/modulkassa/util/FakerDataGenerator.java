@@ -274,7 +274,7 @@ public class FakerDataGenerator {
 		return cheque.get(randomInt);
 	}
 
-	public static IShopDocumentRequest generateIShopDocument() {
+	public static IShopDocumentRequest generateSomeIShopDocument() {
 		return faker_en.random().nextBoolean()
 				? IShopDocumentFixture.getIShopDocumentCheque()
 				: IShopDocumentFixture.getIShopDocumentChequeCorrection();

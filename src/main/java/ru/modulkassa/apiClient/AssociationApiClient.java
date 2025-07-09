@@ -2,7 +2,8 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.modulkassa.dto.iShopDocument.Association;
+import ru.modulkassa.dto.assotiation.Association;
+import ru.modulkassa.dto.assotiation.AssociationStatusResponse;
 import ru.modulkassa.dto.retailPoint.RetailPoint;
 import ru.modulkassa.dto.user.User;
 import ru.modulkassa.service.AssociationService;
@@ -16,7 +17,15 @@ public class AssociationApiClient {
 	public static Association createAssociationForRetailPoint(User user, RetailPoint retailPoint) {
 		Association association = AssociationService.createAssociate(user, retailPoint.getId(), SUCCESS)
 				.as(Association.class);
+
 		logger.info(association.toString());
 		return association;
+	}
+
+	public static AssociationStatusResponse getAssociationStatus(Association association) {
+
+		return AssociationService
+				.getAssociateStatus(association.getUserName(), association.getPassword(), SUCCESS)
+				.as(AssociationStatusResponse.class);
 	}
 }

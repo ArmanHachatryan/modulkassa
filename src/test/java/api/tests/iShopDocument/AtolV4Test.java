@@ -57,7 +57,8 @@ public class AtolV4Test extends UserAdminBaseAPITest {
 		AtolDocument document = AtolDocumentFixture.getAtolV4ChequeDocument();
 		String docType = FakerDataGenerator.generateChequeDocType().getAtolName();
 
-		AtolDocumentCreateResponse response = AtolV4ApiClient.createAtolV4Document(atolTokenCreateResponse, retailPoint, docType, document);
+		AtolDocumentCreateResponse response = AtolV4ApiClient
+				.createAtolV4Document(atolTokenCreateResponse, retailPoint, docType, document);
 
 		assertThat(Helper.isGuid(response.getUuid())).isTrue();
 		assertThat(Helper.isAtolTimestamp(response.getTimestamp())).isTrue();
@@ -67,28 +68,28 @@ public class AtolV4Test extends UserAdminBaseAPITest {
 	@Test
 	@Description("Успешная фискализация чека 'Приход' ")
 	public void fiscalIShopDocumentSellTest() {
-		fiscalIShopDocumentTest(DocType.SALE, AtolDocumentFixture.getAtolV4ChequeDocument());
+		fiscalIShopDocument(DocType.SALE, AtolDocumentFixture.getAtolV4ChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Возврат прихода' ")
 	public void fiscalIShopDocumentSellRefundTest() {
-		fiscalIShopDocumentTest(DocType.RETURN, AtolDocumentFixture.getAtolV4ChequeDocument());
+		fiscalIShopDocument(DocType.RETURN, AtolDocumentFixture.getAtolV4ChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Расход' ")
 	public void fiscalIShopDocumentBuyTest() {
-		fiscalIShopDocumentTest(DocType.BUY, AtolDocumentFixture.getAtolV4ChequeDocument());
+		fiscalIShopDocument(DocType.BUY, AtolDocumentFixture.getAtolV4ChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Возврат расхода' ")
 	public void fiscalIShopDocumentBuyRefundTest() {
-		fiscalIShopDocumentTest(DocType.BUY_RETURN, AtolDocumentFixture.getAtolV4ChequeDocument());
+		fiscalIShopDocument(DocType.BUY_RETURN, AtolDocumentFixture.getAtolV4ChequeDocument());
 	}
 
-	public void fiscalIShopDocumentTest(DocType docType, AtolDocument document) {
+	public void fiscalIShopDocument(DocType docType, AtolDocument document) {
 		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_05);
 
 		AtolDocumentCreateResponse response = AtolV4ApiClient
