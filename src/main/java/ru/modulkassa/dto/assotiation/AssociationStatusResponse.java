@@ -1,4 +1,4 @@
-package ru.modulkassa.dto.iShopDocument;
+package ru.modulkassa.dto.assotiation;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,10 +9,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Association {
+public class AssociationStatusResponse {
 
-	private String password;
-	private String userName;
-	private String name;
-	private String address;
+	private String status;
+	private String dateTime;
 }

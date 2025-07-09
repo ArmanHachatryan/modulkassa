@@ -49,10 +49,8 @@ public class Helper {
 				.isEqualTo(expected.getInventPositions());
 	}
 
-	public static void iShopDocumentFiscalInfoAsserts(IShopDocumentFiscalized actual, IShopDocumentRequest expected,
+	public static void iShopDocumentFiscalInfoAsserts(FiscalInfo actualFiscalInfo, IShopDocumentRequest expected,
 													  String docTypeFiscalName, KKM kkm) {
-
-		FiscalInfo actualFiscalInfo = actual.getStatus().getFiscalInfo();
 
 		Assertions.assertThat(actualFiscalInfo.getCheckType()).isEqualTo(docTypeFiscalName);
 		Assertions.assertThat(actualFiscalInfo.getKktNumber()).isEqualTo(kkm.getSerialNo());

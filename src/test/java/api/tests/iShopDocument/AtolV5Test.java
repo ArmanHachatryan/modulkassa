@@ -67,52 +67,52 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 	@Test
 	@Description("Успешная фискализация чека 'Приход' ")
 	public void fiscalIShopDocumentSellTest() {
-		fiscalIShopDocumentTest(DocType.SALE, AtolDocumentFixture.getAtolChequeDocument());
+		fiscalIShopDocument(DocType.SALE, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Возврат прихода' ")
 	public void fiscalIShopDocumentSellRefundTest() {
-		fiscalIShopDocumentTest(DocType.RETURN, AtolDocumentFixture.getAtolChequeDocument());
+		fiscalIShopDocument(DocType.RETURN, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Расход' ")
 	public void fiscalIShopDocumentBuyTest() {
-		fiscalIShopDocumentTest(DocType.BUY, AtolDocumentFixture.getAtolChequeDocument());
+		fiscalIShopDocument(DocType.BUY, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Возврат расхода' ")
 	public void fiscalIShopDocumentBuyRefundTest() {
-		fiscalIShopDocumentTest(DocType.BUY_RETURN, AtolDocumentFixture.getAtolChequeDocument());
+		fiscalIShopDocument(DocType.BUY_RETURN, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'sell_correction'")
 	public void fiscalIShopDocumentSellCorrectionTest() {
-		fiscalIShopDocumentTest(DocType.SALE_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
+		fiscalIShopDocument(DocType.SALE_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'sell_refund_correction'")
 	public void fiscalIShopDocumentSellRefundCorrectionTest() {
-		fiscalIShopDocumentTest(DocType.SALE_RETURN_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
+		fiscalIShopDocument(DocType.SALE_RETURN_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'buy_correction'")
 	public void fiscalIShopDocumentBuyCorrectionTest() {
-		fiscalIShopDocumentTest(DocType.BUY_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
+		fiscalIShopDocument(DocType.BUY_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'buy_refund_correction'")
 	public void fiscalIShopDocumentBuyRefundCorrectionTest() {
-		fiscalIShopDocumentTest(DocType.BUY_RETURN_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
+		fiscalIShopDocument(DocType.BUY_RETURN_CORRECTION, AtolDocumentFixture.getAtolChequeCorrectionDocument());
 	}
 
-	public void fiscalIShopDocumentTest(DocType docType, AtolDocument document) {
+	public void fiscalIShopDocument(DocType docType, AtolDocument document) {
 		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_2);
 
 		AtolDocumentCreateResponse response = AtolV5ApiClient

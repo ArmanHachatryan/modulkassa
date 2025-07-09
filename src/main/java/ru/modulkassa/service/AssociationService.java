@@ -18,4 +18,14 @@ public class AssociationService {
 				.statusCode(status.getCode())
 				.extract().response();
 	}
+
+	public static Response getAssociateStatus(String userName, String password, HttpStatus status) {
+		return given()
+				.auth().basic(userName, password)
+				.when()
+				.get(BASE_URL + "/api/fn/v1/status")
+				.then()
+				.statusCode(status.getCode())
+				.extract().response();
+	}
 }

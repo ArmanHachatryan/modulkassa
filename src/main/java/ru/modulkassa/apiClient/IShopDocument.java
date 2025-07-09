@@ -5,11 +5,11 @@ import org.assertj.core.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.modulkassa.common.constants.State;
-import ru.modulkassa.dto.iShopDocument.Association;
+import ru.modulkassa.dto.assotiation.Association;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentData;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.dto.iShopDocument.IShopDocumentStatusReport;
 import ru.modulkassa.dto.iShopDocument.IShopDocuments;
 import ru.modulkassa.dto.retailPoint.RetailPoint;
 import ru.modulkassa.dto.user.User;
@@ -23,56 +23,73 @@ public class IShopDocument {
 
 	private static final Logger logger = LoggerFactory.getLogger(IShopDocument.class);
 
+	public static IShopDocuments getIShopDocuments(User user, RetailPoint retailPoint) {
+		return IShopDocumentService.getIShopDocuments(user, retailPoint, 0, 50, SUCCESS).as(IShopDocuments.class);
+	}
+
+	public static IShopDocuments getIShopDocuments(User user, RetailPoint retailPoint, int start, int count) {
+		return IShopDocumentService.getIShopDocuments(user, retailPoint, start, count, SUCCESS).as(IShopDocuments.class);
+	}
+
+	public static IShopDocumentFiscalized getIShopDocumentById(User user, RetailPoint retailPoint, String id) {
+		return IShopDocumentService
+				.getIShopDocumentByDocumentId(user, retailPoint, id, SUCCESS)
+				.as(IShopDocumentFiscalized.class);
+	}
+
 	@SneakyThrows
-	private static IShopDocumentData waitIShopDocumentStateBe(User user, RetailPoint retailPoint, State state) {
+	public static IShopDocumentFiscalized getIShopDocumentById(User user, RetailPoint retailPoint, String id, State state) {
 		int times = 20;
-		IShopDocuments iShopDocuments = null;
+		IShopDocumentFiscalized document = null;
 		String expectedState = state.name();
 		for (int i = 0; i <= times; i++) {
 			Thread.sleep(1000);
-			iShopDocuments = getIShopDocuments(user, retailPoint);
-			String currentState = iShopDocuments.getData().get(0).getCurrentState();
-			if (currentState.equals(expectedState)) break;
+			document = getIShopDocumentById(user, retailPoint, id);
+			String documentStatus = document.getStatus().getStatus();
+			if (documentStatus.equals(expectedState)) break;
 			if (i == times) {
 				logger.info("State waiting time is over");
-				Assertions.assertThat(currentState).isEqualTo(expectedState);
+				Assertions.assertThat(documentStatus).isEqualTo(expectedState);
 			}
 		}
 
-		logger.info("iShopDocuments data " + iShopDocuments);
-		return iShopDocuments.getData().get(0);
+		return document;
 	}
 
-	public static IShopDocuments getIShopDocuments(User user, RetailPoint retailPoint) {
-		return IShopDocumentService.getIShopDocuments(user, retailPoint, SUCCESS).as(IShopDocuments.class);
+	public static IShopDocumentStatusReport getIShopDocumentStatusByRemoteId(Association association, IShopDocumentRequest document) {
+		return IShopDocumentService
+				.getIShopDocumentStatusByRemoteId(association.getUserName(), association.getPassword(), document.getId(), SUCCESS)
+				.as(IShopDocumentStatusReport.class);
 	}
 
-	public static IShopDocumentFiscalized getFirstIShopDocumentAfterWaitStateBe(User user, RetailPoint retailPoint, State state) {
-		IShopDocumentData document = waitIShopDocumentStateBe(user, retailPoint, state);
-		return getIShopDocumentById(user, retailPoint, document.getId());
-	}
+	@SneakyThrows
+	public static IShopDocumentStatusReport getIShopDocumentStatusByRemoteId(Association association, IShopDocumentRequest document, State state) {
+		int times = 20;
+		IShopDocumentStatusReport documentReport = null;
+		String expectedState = state.name();
+		for (int i = 0; i <= times; i++) {
+			Thread.sleep(1000);
+			documentReport = getIShopDocumentStatusByRemoteId(association, document);
+			String documentStatus = documentReport.getStatus();
+			if (documentStatus.equals(expectedState)) break;
+			if (i == times) {
+				logger.info("State waiting time is over");
+				Assertions.assertThat(documentStatus).isEqualTo(expectedState);
+			}
+		}
 
-	private static IShopDocumentFiscalized getIShopDocumentById(User user, RetailPoint retailPoint, String id) {
-		IShopDocumentFiscalized iShopDocument = IShopDocumentService
-				.getIShopDocumntById(user, retailPoint, id, SUCCESS)
-				.as(IShopDocumentFiscalized.class);
-		logger.info("First iShopDocument by id " + iShopDocument);
-		return iShopDocument;
+		return documentReport;
 	}
 
 	public static void changeIShopDocumentFiscalState(User admin, RetailPoint retailPoint,
 													  IShopDocumentRequest iShopDocumentRequest, State state) {
 
 		IShopDocumentService.changeIShopDocumentState(admin, retailPoint, iShopDocumentRequest.getId(), state, SUCCESS);
-		logger.info("State changed to " + state.name());
 	}
 
 	public static IShopDocumentBadResponse createBadIShopDocument(IShopDocumentRequest document, Association association) {
-		IShopDocumentBadResponse response = V2DocService
+		return V2DocService
 				.createIShopDocumentByV2Doc(association, document, BAD_REQUEST)
 				.as(IShopDocumentBadResponse.class);
-
-		logger.info(response.toString());
-		return response;
 	}
 }

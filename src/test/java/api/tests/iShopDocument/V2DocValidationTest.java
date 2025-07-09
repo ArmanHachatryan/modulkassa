@@ -5,11 +5,12 @@ import io.qameta.allure.Description;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.AssociationApiClient;
+import ru.modulkassa.apiClient.IShopDocument;
 import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.common.constants.DocType;
 import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.RetailPointType;
-import ru.modulkassa.dto.iShopDocument.Association;
+import ru.modulkassa.dto.assotiation.Association;
 import ru.modulkassa.dto.iShopDocument.Error;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
 import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
@@ -50,7 +51,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 		document.getCorrectionInfo().setDocumentNum(null);
 		document.getCorrectionInfo().setReason(Reason.BY_ORDER.name());
 
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Error actualErrors = response.getErrors().get(0);
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
@@ -74,7 +75,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
 		document.setDocType(docType.name());
 
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
 		assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
@@ -96,7 +97,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentChequeCorrection();
 		document.setDocType(docType.name());
 
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
 		assertThat(response.getCode()).isEqualTo("CORRECTION_DOC_TYPE_INCORRECT");
@@ -109,7 +110,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, но не указав supplierInfo")
 	public void chequeWithAgentInfoButWithoutSupplerInfoTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		document.getInventPositions().get(0).setAgentInfo(AtolDocumentFixture.getAgentInfo());
 		agentInfoAndSupplerInfoTest(document);
 	}
@@ -117,13 +118,13 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Нельзя создать чек указав supplierInfo, но не указав agentInfo")
 	public void chequeWithoutAgentInfoButWithSupplerInfoTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		document.getInventPositions().get(0).setSupplierInfo(AtolDocumentFixture.getSupplierInfo());
 		agentInfoAndSupplerInfoTest(document);
 	}
 
 	private void agentInfoAndSupplerInfoTest(IShopDocumentRequest document) {
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
 		assertThat(response.getMessage())
@@ -139,7 +140,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить name")
 	public void chequeWithAgentInfoButSupplerInfoNameIsNullTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		SupplierInfo supplierInfo = AtolDocumentFixture
 				.getSupplierInfo()
@@ -153,7 +154,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить inn")
 	public void chequeWithAgentInfoButSupplerInfoWithNullInnTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		SupplierInfo supplierInfo = AtolDocumentFixture
 				.getSupplierInfo()
@@ -165,7 +166,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	}
 
 	private void supplerInfoTest(IShopDocumentRequest document) {
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
 		Error error = response.getErrors().get(0);
@@ -180,7 +181,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo указать пустой inn и name")
 	public void chequeWithAgentInfoButSupplerInfoWithEmptyInnAndNameTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		documentInventPosition.setAgentInfo(AtolDocumentFixture.getAgentInfo());
 		SupplierInfo supplierInfo = AtolDocumentFixture
@@ -189,7 +190,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 				.setName("");
 
 		documentInventPosition.setSupplierInfo(supplierInfo);
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		Helper.apiV2DocIShopDocumentBadRequestAsserts(response);
 		for (var error : response.getErrors()) {
@@ -205,13 +206,13 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Сумма документа должна совпадать с суммой оплат")
 	public void amountsNotMatchTest() {
-		IShopDocumentRequest document = FakerDataGenerator.generateIShopDocument();
+		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		MoneyPosition moneyPosition = document.getMoneyPositions().get(0);
 		double oldSum = moneyPosition.getSum();
 		double newSum = FakerDataGenerator.generatePrice();
 		moneyPosition.setSum(newSum);
 
-		IShopDocumentBadResponse response = ru.modulkassa.apiClient.IShopDocument.createBadIShopDocument(document, association);
+		IShopDocumentBadResponse response = IShopDocument.createBadIShopDocument(document, association);
 
 		String message = String.format("Сумма документа %.2f не совпадает с суммой оплат %.2f", oldSum, newSum)
 				.replace(",", ".");
