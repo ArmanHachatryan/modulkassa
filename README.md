@@ -2,6 +2,27 @@
 
 ***
 
+###### Установка:
+
+    0. Установить IntelliJ IDEA простую бесплатную версию
+    1. Склонировать репозиторий к себе локально на ПК
+    2. Установить JDK Amazon corretto-17.0.14 внутри IDEA или отдельно
+    3. Настройте переменные среды:
+        Откройте "Панель управления" → "Система" → "Дополнительные параметры системы" → "Переменные среды"
+        В системных переменных создайте или измените:
+        JAVA_HOME - укажите путь к папке JDK (например, C:\Program Files\Java\jdk-17)
+        Добавьте в Path путь к bin (например, %JAVA_HOME%\bin)
+
+    4. Установить Lombok и включить его:
+        File -> Settings -> Plugins.
+        Найти плагин Lombok и установите его
+        Перезапустите IDEA
+        Включить обработку аннотаций:
+            File -> Settings -> Build, Execution, Deployment -> Compiler -> Annotation Processors.
+            Включить опцию Enable annotation processing.
+
+***
+
 ###### Settings:
 
     Language: Java
@@ -13,31 +34,9 @@
 
 ***
 
-### Прогон автотестов и получение Allure отчета
-
-    1. Gradle -> Tasks -> clean (очистка артефактов)
-    2. Gradle -> Tasks -> verification -> test (запуск всех тестов)
-    3. Gradle -> Tasks -> allureReport (генерация index.html отчета,
-    путь в котором этот отчет был сохранен указан будет указан в консоли, обычно находится по пути
-    E:\Repositories\ui-mk-tests\build\reports\allure-report\allureReport).
-    Или allureServe для запуска отчета в браузере (не забывать остановаливать процесс когда он не нужен)
-
-    resources/junit-platform.properties - настройки парарельности запуска тестов
-    resources/logback.xml - настройка вывода логов
-
-***
-
 ### Дополнительные настройки IDEA для работы
 
-    Установить Lombok и включить его:
-        File -> Settings -> Plugins.
-        Найти плагин Lombok и установите его
-        Перезапустите IDEA
-        Включить обработку аннотаций:
-            File -> Settings -> Build, Execution, Deployment -> Compiler -> Annotation Processors.
-            Включить опцию Enable annotation processing.
-
-    Настроить автоформатирование кода: 
+    Не обязательно: Настроить автоформатирование кода: 
         Включить замену * при импортах на классы:
             File -> Settings -> Editor -> Code Style -> Java -> вкладка Imports
                 - Class count to use import with '*': -> 500
@@ -60,11 +59,18 @@
 
 ***
 
-###### Горячие клавиши
+### Прогон автотестов и получение Allure отчета
 
-    Удалять лишние import (ctrl + alt + O)
-    Форматирование кода (ctrl + alt + L)
-    Установить курсор на нескольких полях (ctrl + alt + shift + j)
+    1. Gradle -> Tasks -> clean (очистка артефактов)
+    2. Gradle -> Tasks -> verification -> test (запуск всех тестов)
+    3. Gradle -> Tasks -> allureReport (генерация index.html отчета,
+    путь в котором этот отчет был сохранен указан будет указан в консоли, обычно находится по пути
+    E:\Repositories\ui-mk-tests\build\reports\allure-report\allureReport).
+    Или allureServe для запуска отчета в браузере (не забывать остановаливать процесс когда он не нужен)
+
+    resources/junit-platform.properties - настройки парарельности запуска тестов
+    resources/logback.xml - настройка вывода логов 
+    rescources/selenide.properties - настройка библиотеки selenide
 
 ***
 
@@ -87,6 +93,14 @@
     10. Решить конфликты (если есть) и подтвердить изменения
     11. После загрузки, Бургер-меню -> Git -> Push
     12. Открыть Gitlab в браузере и "смержить" (Megre reqeust) с веткой master
+
+***
+
+###### Горячие клавиши
+
+    Удалять лишние import (ctrl + alt + O)
+    Форматирование кода (ctrl + alt + L)
+    Установить курсор на нескольких полях (ctrl + alt + shift + j)
 
 ***
 

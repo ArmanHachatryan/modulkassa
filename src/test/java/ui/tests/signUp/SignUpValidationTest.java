@@ -24,7 +24,9 @@ public class SignUpValidationTest extends BaseUITest {
 				.clickCheckboxAgreement();
 
 		SelenideElement registrationButton = signUpPage.getRegistrationButton();
-		assertThat(registrationButton.isEnabled()).isFalse();
+		assertThat(registrationButton.isEnabled())
+				.withFailMessage("Кнопка регистрации была активна")
+				.isFalse();
 
 		registrationButton = signUpPage
 				.clickCheckboxAgreement()
