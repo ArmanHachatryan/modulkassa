@@ -1,7 +1,6 @@
 package ru.modulkassa.apiClient;
 
 import lombok.SneakyThrows;
-import org.assertj.core.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.modulkassa.common.constants.AtolStatus;
@@ -58,10 +57,7 @@ public class AtolV4ApiClient {
 			if (atolReport.getStatus().equals(expectedStatus) || atolReport.getStatus().equals(AtolStatus.FAIL.getName())) {
 				break;
 			}
-			if (i == times) {
-				logger.info("State waiting time is over");
-				Assertions.assertThat(atolReport.getStatus()).isEqualTo(expectedStatus);
-			}
+			if (i == times) logger.info("State waiting time is over");
 		}
 
 		logger.info(atolReport.toString());

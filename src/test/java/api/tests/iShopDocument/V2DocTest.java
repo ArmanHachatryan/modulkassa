@@ -126,6 +126,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 		IShopDocumentFiscalized actual = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.COMPLETED);
 
+		assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
 		iShopDocumentRootAsserts(actual, document);
 		iShopDocumentPositionsAsserts(actual, document);
 		iShopDocumentFiscalInfoAsserts(actual.getStatus().getFiscalInfo(), document, docType.getKkmName(), FFD1_2);
@@ -140,6 +141,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);
 		IShopDocumentStatusReport actual = IShopDocument.getIShopDocumentStatusByRemoteId(association, document, State.COMPLETED);
 
+		assertThat(actual.getStatus()).isEqualTo(State.COMPLETED.name());
 		iShopDocumentFiscalInfoAsserts(actual.getFiscalInfo(), document, docType.getKkmName(), FFD1_2);
 		assertThat(actual.getFnState()).isEqualTo(FnState.ASSOCIATED.name());
 	}
@@ -157,6 +159,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 		IShopDocumentFiscalized actual = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.COMPLETED);
 
+		assertThat(actual.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
 		assertThat(actual.getCorrectionInfoDTO()).isEqualTo(document.getCorrectionInfo());
 	}
 }

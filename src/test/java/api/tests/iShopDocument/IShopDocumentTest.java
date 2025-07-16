@@ -63,7 +63,11 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 
 		IShopDocument.changeIShopDocumentFiscalState(admin, retailPoint, document, State.FAILED);
-		IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.FAILED);
+		String status = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.FAILED)
+				.getStatus()
+				.getStatus();
+
+		assertThat(status).isEqualTo(State.FAILED.name());
 	}
 
 	@Test
@@ -75,10 +79,16 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 
 		IShopDocument.changeIShopDocumentFiscalState(admin, retailPoint, document, State.PENDING);
-		IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.PENDING);
+		String statusPending = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.PENDING)
+				.getStatus().getStatus();
+
+		assertThat(statusPending).isEqualTo(State.PENDING.name());
 
 		IShopDocument.changeIShopDocumentFiscalState(admin, retailPoint, document, State.FAILED);
-		IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.FAILED);
+		String statusFailed = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.FAILED)
+				.getStatus().getStatus();
+
+		assertThat(statusFailed).isEqualTo(State.FAILED.name());
 	}
 
 	@Test
@@ -104,6 +114,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 		IShopDocumentFiscalized actual = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.FAILED);
 
+		assertThat(actual.getStatus().getStatus()).isEqualTo(State.FAILED.name());
 		String message = "{\"type\":\"Неподдерживаемый тип чека коррекции\"}";
 		assertThat(actual.getStatus().getFailureInfo().getType()).isEqualTo("FN_GENERIC_FAILURE");
 		assertThat(actual.getStatus().getFailureInfo().getMessage()).isEqualTo(message);
@@ -126,6 +137,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		String firstDocumentId = iShopDocuments.getData().get(0).getId();
 		IShopDocumentFiscalized response = IShopDocument.getIShopDocumentById(user, retailPoint, firstDocumentId, State.COMPLETED);
 
+		assertThat(response.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
 		String qrDate = response.getStatus().getFiscalInfo().getQr();
 		String ofdReceipt = response.getStatus().getFiscalInfo().getOfdReceipt();
 		assertThat(ofdReceipt).contains(qrDate);
@@ -186,6 +198,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 						"Недопустимое значение НДС для товара %s с ценой %.2f"
 				, firstInventPosition.getName(), firstInventPosition.getPrice()).replace(",", ".");
 
+		assertThat(response.getStatus()).isEqualTo(State.FAILED.name());
 		assertThat(response.getMessage()).isEqualTo(message);
 	}
 
@@ -217,7 +230,9 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		document.setInventPositions(inventPositions).setMoneyPositions(moneyPositions);
 		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
 		KkmApiClient.unblockSlotId(admin, slotId);
-		IShopDocument.getIShopDocumentStatusByRemoteId(association, document, State.COMPLETED);
+		String statusCompleted = IShopDocument.getIShopDocumentStatusByRemoteId(association, document, State.COMPLETED)
+				.getStatus();
+		assertThat(statusCompleted).isEqualTo(State.COMPLETED.name());
 	}
 
 	@Test

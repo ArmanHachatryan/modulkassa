@@ -1,7 +1,6 @@
 package ru.modulkassa.apiClient;
 
 import lombok.SneakyThrows;
-import org.assertj.core.api.Assertions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.modulkassa.common.constants.State;
@@ -47,12 +46,10 @@ public class IShopDocument {
 			document = getIShopDocumentById(user, retailPoint, id);
 			String documentStatus = document.getStatus().getStatus();
 			if (documentStatus.equals(expectedState) || documentStatus.equals(State.FAILED.name())) break;
-			if (i == times) {
-				logger.info("State waiting time is over");
-				Assertions.assertThat(documentStatus).isEqualTo(expectedState);
-			}
+			if (i == times) logger.info("State waiting time is over");
 		}
 
+		logger.info(document.toString());
 		return document;
 	}
 
@@ -71,13 +68,11 @@ public class IShopDocument {
 			Thread.sleep(1000);
 			documentReport = getIShopDocumentStatusByRemoteId(association, document);
 			String documentStatus = documentReport.getStatus();
-			if (documentStatus.equals(expectedState)) break;
-			if (i == times) {
-				logger.info("State waiting time is over");
-				Assertions.assertThat(documentStatus).isEqualTo(expectedState);
-			}
+			if (documentStatus.equals(expectedState) || documentStatus.equals(State.FAILED.name())) break;
+			if (i == times) logger.info("State waiting time is over");
 		}
 
+		logger.info(documentReport.toString());
 		return documentReport;
 	}
 
