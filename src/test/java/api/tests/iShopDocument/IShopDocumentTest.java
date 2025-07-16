@@ -94,7 +94,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	private void unSupportedCheckCorrectionTypeTest(DocType docType) {
-		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_05);
+		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest iShopDocumentRequest = IShopDocumentFixture.getIShopDocumentChequeCorrection();
 		iShopDocumentRequest.setDocType(docType.name());
 
@@ -117,7 +117,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("При успешной фискализации чека ofdReceipt содержит поле qrDate")
 	public void ofdReceiptLinkTest() {
-		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_05);
+		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
 
 		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
@@ -166,7 +166,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	private void calculatedVatTagCantBeLessThanOneCentFail(Double price, Double quantity, VatTag vatTag) {
-		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_05);
+		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
 		List<InventPosition> inventPositions = IShopDocumentFixture.getInventPositions(1);
 		InventPosition firstInventPosition = inventPositions.get(0);
@@ -204,7 +204,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	private void calculatedVatTagCantBeLessThanOneCentSuccess(Double price, Double quantity, VatTag vatTag) {
-		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_05);
+		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
 		List<InventPosition> inventPositions = IShopDocumentFixture.getInventPositions(1);
 		InventPosition firstInventPosition = inventPositions.get(0);

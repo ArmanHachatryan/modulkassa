@@ -54,7 +54,9 @@ public class AtolV5ApiClient {
 			atolReport = AtolV5Service.getAtolV5DocumentReport(retailPoint, response.getUuid(), atolTokenCreateResponse, SUCCESS)
 					.as(AtolReport.class);
 
-			if (atolReport.getStatus().equals(expectedStatus)) break;
+			if (atolReport.getStatus().equals(expectedStatus) || atolReport.getStatus().equals(AtolStatus.FAIL.getName())) {
+				break;
+			}
 			if (i == times) {
 				logger.info("State waiting time is over");
 				Assertions.assertThat(atolReport.getStatus()).isEqualTo(expectedStatus);

@@ -4,7 +4,7 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
 import ru.modulkassa.page.contragent.ContragentPage;
 import ru.modulkassa.page.discount.DiscountPage;
-import ru.modulkassa.page.settings.PasswordChangeLayer;
+import ru.modulkassa.page.settings.ProfileLayer;
 
 import static com.codeborne.selenide.Selenide.$x;
 
@@ -28,8 +28,8 @@ abstract public class MainNavigation extends BasePage<MainNavigation> {
 		return new ChequePage();
 	}
 
-	public PasswordChangeLayer clickSettingsButton() {
+	public ProfileLayer clickSettingsButton() {
 		settingsButton.shouldBe(Condition.interactable).click();
-		return new PasswordChangeLayer();
+		return new ProfileLayer();
 	}
 }

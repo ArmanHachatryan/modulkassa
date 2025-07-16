@@ -15,6 +15,7 @@ public class AtolReport {
 	private String timestamp;
 	private String status;
 	private Payload payload;
+	private AtolReportError error;
 	private String group_code;
 	private String daemon_code;
 	private String device_code;

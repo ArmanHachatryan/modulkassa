@@ -30,7 +30,7 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 		RetailPoint retailPoint = RetailPointFixture.getRetailPoint();
 		retailPoint.getSettings().setFiscalServiceEnabled(true);
 		RetailPointApiClient.createRetailPoint(user, RetailPointType.DEMO, retailPoint);
-		kkmSlotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FN1_2);
+		kkmSlotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_2);
 		chequePage = new SignInPage()
 				.openPage()
 				.logIn(user.getEmail(), user.getPassword())

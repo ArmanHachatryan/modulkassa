@@ -40,7 +40,7 @@ public class AtolV4ApiClient {
 														   AtolDocumentCreateResponse atolDocumentCreateResponse,
 														   AtolTokenCreateResponse atolTokenCreateResponse,
 														   AtolStatus atolStatus) {
-		
+
 		return waitAtolV4DocumentToBe(retailPoint, atolDocumentCreateResponse, atolTokenCreateResponse, atolStatus);
 	}
 
@@ -55,7 +55,9 @@ public class AtolV4ApiClient {
 			atolReport = AtolV4Service.getAtolV4DocumentReport(retailPoint, response.getUuid(), atolTokenCreateResponse, SUCCESS)
 					.as(AtolReport.class);
 
-			if (atolReport.getStatus().equals(expectedStatus)) break;
+			if (atolReport.getStatus().equals(expectedStatus) || atolReport.getStatus().equals(AtolStatus.FAIL.getName())) {
+				break;
+			}
 			if (i == times) {
 				logger.info("State waiting time is over");
 				Assertions.assertThat(atolReport.getStatus()).isEqualTo(expectedStatus);

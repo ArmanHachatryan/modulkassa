@@ -17,6 +17,9 @@ import ui.base.UserBaseUITest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Тестирование подключение ассоциации
+ */
 public class AssociationTest extends UserBaseUITest {
 
 	protected RetailPoint retailPoint;

@@ -42,7 +42,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	protected RetailPoint retailPoint;
 	protected Association association;
 	protected String kkmSlotIdFn1_2;
-	protected KKM fn1_2 = KKM.FN1_2;
+	protected static final KKM FFD1_2 = KKM.FFD1_2;
 
 	@Override
 	@BeforeEach
@@ -52,7 +52,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		retailPoint.getSettings().setFiscalServiceEnabled(true);
 		RetailPointApiClient.createRetailPoint(user, RetailPointType.EMPTY, retailPoint);
 		association = AssociationApiClient.createAssociationForRetailPoint(user, retailPoint);
-		kkmSlotIdFn1_2 = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_2);
+		kkmSlotIdFn1_2 = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, FFD1_2);
 	}
 
 	@Test
@@ -128,7 +128,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 
 		iShopDocumentRootAsserts(actual, document);
 		iShopDocumentPositionsAsserts(actual, document);
-		iShopDocumentFiscalInfoAsserts(actual.getStatus().getFiscalInfo(), document, docType.getKkmName(), fn1_2);
+		iShopDocumentFiscalInfoAsserts(actual.getStatus().getFiscalInfo(), document, docType.getKkmName(), FFD1_2);
 		iShopDocumentStatusAsserts(actual, document);
 		iShopDocumentPaymentsAsserts(actual, document);
 	}
@@ -140,7 +140,7 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);
 		IShopDocumentStatusReport actual = IShopDocument.getIShopDocumentStatusByRemoteId(association, document, State.COMPLETED);
 
-		iShopDocumentFiscalInfoAsserts(actual.getFiscalInfo(), document, docType.getKkmName(), fn1_2);
+		iShopDocumentFiscalInfoAsserts(actual.getFiscalInfo(), document, docType.getKkmName(), FFD1_2);
 		assertThat(actual.getFnState()).isEqualTo(FnState.ASSOCIATED.name());
 	}
 

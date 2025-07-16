@@ -10,6 +10,7 @@ import ru.modulkassa.database.MongoDatabaseService;
 import ru.modulkassa.database.entity.UserEntity;
 import ru.modulkassa.dto.user.User;
 import ru.modulkassa.page.SignInPage;
+import ru.modulkassa.page.settings.ProfileLayer;
 import ru.modulkassa.page.signUp.SignUpPage;
 import ui.base.BaseUITest;
 
@@ -44,7 +45,7 @@ public class SignUpTest extends BaseUITest {
 	@Description("Регистрация аккаунта с последующей авторизацией в Личном кабинете Модулькассы")
 	public void successUserRegistrationTest() {
 		user = getUser();
-		String actualUserData = signUpPage
+		ProfileLayer profileLayer = signUpPage
 				.titleIsDisplayed()
 				.underTitleTextIsRightAndDisplayed()
 				.fillForm(user)
@@ -54,14 +55,13 @@ public class SignUpTest extends BaseUITest {
 				.logIn(user.getEmail(), user.getPassword())
 				.clickCloseButtonOnPopup()
 				.clickCloseButtonOnJoyRide()
-				.clickSettingsButton()
-				.getUserData();
+				.clickSettingsButton();
 
-		String expectedUserData = user.getUserName() + " " + user.getEmail();
 		UserEntity userEntityFromDatabase = MongoDatabaseService.findUserByEmail(user.getEmail());
 
-		assertThat(actualUserData).isEqualTo(expectedUserData);
-		assertThat(userEntityFromDatabase.getPhone()).isEqualTo(user.getPhone());
+		assertThat(profileLayer.getUserName()).isEqualTo(user.getUserName());
+		assertThat(profileLayer.getPhoneNumber()).isEqualTo(user.getPhone());
+		assertThat(profileLayer.getEmail()).isEqualTo(user.getEmail());
 		assertThat(userEntityFromDatabase.getUserCompanyName()).isEqualTo(user.getUserCompanyName());
 	}
 

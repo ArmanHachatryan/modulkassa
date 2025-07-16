@@ -25,12 +25,12 @@ import ru.modulkassa.util.Helper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Тестирование End point {{url}}/fn/possystem/v5/
+ * Тестирование End point {{url}}/fn/possystem/v4/
  */
 public class AtolV4Test extends UserAdminBaseAPITest {
 
 	protected RetailPoint retailPoint;
-	protected KKM fn1_05 = KKM.FN1_05;
+	protected static final KKM FFD_105 = KKM.FFD1_05;
 	private AtolTokenCreateResponse atolTokenCreateResponse;
 
 	@Override
@@ -90,7 +90,7 @@ public class AtolV4Test extends UserAdminBaseAPITest {
 	}
 
 	public void fiscalIShopDocument(DocType docType, AtolDocument document) {
-		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, fn1_05);
+		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, FFD_105);
 
 		AtolDocumentCreateResponse response = AtolV4ApiClient
 				.createAtolV4Document(atolTokenCreateResponse, retailPoint, docType.getAtolName(), document);
@@ -106,7 +106,7 @@ public class AtolV4Test extends UserAdminBaseAPITest {
 		assertThat(report.getStatus()).isEqualTo(AtolStatus.DONE.getName());
 		assertThat(payload.getTotal()).isEqualTo(document.getReceipt().getTotal());
 		assertThat(payload.getFns_site()).isNotNull();
-		assertThat(payload.getFn_number()).isEqualTo(fn1_05.getFn());
+		assertThat(payload.getFn_number()).isEqualTo(FFD_105.getFn());
 		assertThat(payload.getShift_number()).isNotNull();
 		assertThat(Helper.isAtolTimestamp(payload.getReceipt_datetime())).isTrue();
 		assertThat(payload.getFiscal_receipt_number()).isNotNull();

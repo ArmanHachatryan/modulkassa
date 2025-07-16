@@ -46,7 +46,7 @@ public class IShopDocument {
 			Thread.sleep(1000);
 			document = getIShopDocumentById(user, retailPoint, id);
 			String documentStatus = document.getStatus().getStatus();
-			if (documentStatus.equals(expectedState)) break;
+			if (documentStatus.equals(expectedState) || documentStatus.equals(State.FAILED.name())) break;
 			if (i == times) {
 				logger.info("State waiting time is over");
 				Assertions.assertThat(documentStatus).isEqualTo(expectedState);
