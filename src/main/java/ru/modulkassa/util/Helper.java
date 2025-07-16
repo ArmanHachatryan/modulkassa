@@ -126,4 +126,14 @@ public class Helper {
 		byte[] bytes2 = Files.readAllBytes(file2.toPath());
 		return Arrays.equals(bytes1, bytes2);
 	}
+
+	public static String extractParam(String url, String param) {
+		Pattern pattern = Pattern.compile(param + "=([^&]+)");
+		Matcher matcher = pattern.matcher(url);
+
+		if (matcher.find()) {
+			return matcher.group(1); // Возвращаем значение param
+		}
+		return null; // Если параметр не найден
+	}
 }

@@ -30,8 +30,10 @@ import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static ru.modulkassa.util.Helper.extractParam;
 import static ru.modulkassa.util.Helper.iShopDocumentPaymentsAsserts;
 import static ru.modulkassa.util.Helper.iShopDocumentPositionsAsserts;
 import static ru.modulkassa.util.Helper.iShopDocumentRootAsserts;
@@ -126,7 +128,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("При успешной фискализации чека ofdReceipt содержит поле qrDate")
+	@Description("Проверка содержимого ofdReceipt после фискализации чека")
 	public void ofdReceiptLinkTest() {
 		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
@@ -140,7 +142,13 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		assertThat(response.getStatus().getStatus()).isEqualTo(State.COMPLETED.name());
 		String qrDate = response.getStatus().getFiscalInfo().getQr();
 		String ofdReceipt = response.getStatus().getFiscalInfo().getOfdReceipt();
-		assertThat(ofdReceipt).contains(qrDate);
+		assertThat(ofdReceipt)
+				.overridingErrorMessage("ofdReceipt не содержит qrDate")
+				.contains(qrDate);
+
+		assertThat(Double.parseDouble(Objects.requireNonNull(extractParam(ofdReceipt, "s"))))
+				.overridingErrorMessage("Сумма в чеке не равна фактической сумме документа")
+				.isEqualTo(response.getDocSum());
 	}
 
 	@ParameterizedTest
