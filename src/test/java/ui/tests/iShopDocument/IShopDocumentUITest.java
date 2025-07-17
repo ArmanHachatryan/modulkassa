@@ -63,6 +63,23 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 		iShopCheckTest(DocType.BUY_RETURN);
 	}
 
+	private void iShopCheckTest(DocType docType) {
+		DocumentTableRowData document = chequePage
+				.clickTabCreateCheque()
+				.clickCreateChequeButton()
+				.titleIsDisplayed()
+				.fillFormCheque(docType)
+				.clickSaveButton()
+				.successCreatingChequeNotificationIsDisplayed()
+				.clickTabIShop()
+				.unblockSlotId(admin, kkmSlotId)
+				.goToTable()
+				.waitForStatus(0, State.COMPLETED);
+
+		assertThat(document.getDocumentType()).isEqualToIgnoringCase(docType.getRuName());
+		assertThat(document.getDocumentStatus()).isEqualTo(State.COMPLETED.getRuStateName());
+	}
+
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
 	public void iShopCheckCorrectionSaleCorrectionTest() {
@@ -85,23 +102,6 @@ public class IShopDocumentUITest extends UserAdminStandartBaseUITest {
 	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
 	public void iShopCheckCorrectionBuyReturnCorrectionTest() {
 		iShopCheckCorrectionTest(DocType.BUY_RETURN, DocType.BUY_RETURN_CORRECTION);
-	}
-
-	private void iShopCheckTest(DocType docType) {
-		DocumentTableRowData document = chequePage
-				.clickTabCreateCheque()
-				.clickCreateChequeButton()
-				.titleIsDisplayed()
-				.fillFormCheque(docType)
-				.clickSaveButton()
-				.successCreatingChequeNotificationIsDisplayed()
-				.clickTabIShop()
-				.unblockSlotId(admin, kkmSlotId)
-				.goToTable()
-				.waitForStatus(0, State.COMPLETED);
-
-		assertThat(document.getDocumentType()).isEqualToIgnoringCase(docType.getRuName());
-		assertThat(document.getDocumentStatus()).isEqualTo(State.COMPLETED.getRuStateName());
 	}
 
 	private void iShopCheckCorrectionTest(DocType docType, DocType correctionDocType) {

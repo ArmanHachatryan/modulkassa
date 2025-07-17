@@ -76,12 +76,6 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
-	public void iShopChequeReturnTest() {
-		iShopCheque(DocType.RETURN, IShopDocumentFixture.getIShopDocumentCheque());
-	}
-
-	@Test
 	@Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
 	public void iShopCheckBuyTest() {
 		iShopCheck(DocType.BUY, IShopDocumentFixture.getIShopDocumentCheque());
@@ -94,27 +88,9 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
-	public void iShopChequeSaleCorrectionTest() {
-		iShopCheque(DocType.SALE_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
-	}
-
-	@Test
-	@Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
-	public void iShopChequeSaleReturnCorrectionTest() {
-		iShopCheque(DocType.SALE_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
-	}
-
-	@Test
 	@Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
 	public void iShopCheckBuyCorrectionTest() {
 		iShopCheck(DocType.BUY_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
-	}
-
-	@Test
-	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
-	public void iShopChequeBuyReturnCorrectionTest() {
-		iShopCheque(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
 	@Description("Получением отчета через /fn/v1/retail-point/:retailPointId/docs/:documentId")
@@ -132,6 +108,30 @@ public class V2DocTest extends UserAdminBaseAPITest {
 		iShopDocumentFiscalInfoAsserts(actual.getStatus().getFiscalInfo(), document, docType.getKkmName(), FFD1_2);
 		iShopDocumentStatusAsserts(actual, document);
 		iShopDocumentPaymentsAsserts(actual, document);
+	}
+
+	@Test
+	@Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
+	public void iShopChequeReturnTest() {
+		iShopCheque(DocType.RETURN, IShopDocumentFixture.getIShopDocumentCheque());
+	}
+
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
+	public void iShopChequeSaleCorrectionTest() {
+		iShopCheque(DocType.SALE_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
+
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
+	public void iShopChequeSaleReturnCorrectionTest() {
+		iShopCheque(DocType.SALE_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+	}
+
+	@Test
+	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
+	public void iShopChequeBuyReturnCorrectionTest() {
+		iShopCheque(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
 	@Description("Получением отчета через /fn/v1/doc/:remoteId/status")

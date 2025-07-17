@@ -69,7 +69,7 @@ public class FakerDataGenerator {
 	}
 
 	public static String generateUserFirstName() {
-		return faker_ru.name().firstName();
+		return faker_ru.name().malefirstName();
 	}
 
 	public static String generateUserLastName() {
@@ -224,14 +224,10 @@ public class FakerDataGenerator {
 		return regionStr + inspStr + "00" + reason;
 	}
 
-	/* Дата и время в формате "dd.mm.yyyy hh.mm.ss" */
 	public static String generateDateTime() {
-		Instant now = Instant.now();
-		Instant fiveYearsAgo = now.minusSeconds(5L * 365 * 24 * 60 * 60);
-		Instant randomInstant = faker_en.timeAndDate().between(fiveYearsAgo, now);
-		LocalDateTime localDateTime = LocalDateTime.ofInstant(randomInstant, ZoneId.systemDefault());
+		LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
-		return localDateTime.format(formatter);
+		return now.format(formatter);
 	}
 
 	public static String generateSNOForAtol() {
