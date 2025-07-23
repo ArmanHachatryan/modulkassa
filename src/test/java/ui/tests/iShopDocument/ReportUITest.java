@@ -56,7 +56,7 @@ public class ReportUITest extends UserAdminStandartBaseUITest {
 	}
 
 	@Test
-	@Description("Получение отчета после импорта файла со всеми типами документов ИМ (8 штук) с фискализацией на ФФД1.2")
+	@Description("Получение отчета после импорта файла doc_success скачанного из ЛК с фискализацией на ФФД 1.2")
 	public void getReportAfterImportFile() throws IOException, InterruptedException {
 		FileExtension fileExtension = FakerDataGenerator.getRandomFileExtension();
 		logger.info(fileExtension.toString());
