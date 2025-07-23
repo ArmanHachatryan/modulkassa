@@ -94,7 +94,20 @@ public class FileService {
 		return Arrays.equals(bytes1, bytes2);
 	}
 
-	public static List<IShopRowFormDocSuccess> parseCsv(File file) throws Exception {
+	@SneakyThrows
+	public static List<IShopRowFormDocSuccess> parseDocSuccessFile(File file) {
+		String fileName = file.getName().toLowerCase();
+
+		if (fileName.endsWith(".csv")) {
+			return parseCsv(file);
+		} else if (fileName.endsWith(".xls") || fileName.endsWith(".xlsx")) {
+			return parseExcel(file);
+		} else {
+			throw new IllegalArgumentException("Unsupported file format: " + fileName);
+		}
+	}
+
+	private static List<IShopRowFormDocSuccess> parseCsv(File file) throws Exception {
 		List<IShopRowFormDocSuccess> result = new ArrayList<>();
 
 		try (CSVReader reader = new CSVReader(new InputStreamReader(new FileInputStream(file), Charset.forName("Windows-1251")))) {
@@ -117,7 +130,7 @@ public class FileService {
 		return result;
 	}
 
-	public static List<IShopRowFormDocSuccess> parseExcel(File file) throws Exception {
+	private static List<IShopRowFormDocSuccess> parseExcel(File file) throws Exception {
 		List<IShopRowFormDocSuccess> result = new ArrayList<>();
 
 		try (Workbook workbook = WorkbookFactory.create(file)) {
@@ -166,18 +179,5 @@ public class FileService {
 		if (cell == null) return "";
 		DataFormatter formatter = new DataFormatter();
 		return formatter.formatCellValue(cell).trim();
-	}
-
-	@SneakyThrows
-	public static List<IShopRowFormDocSuccess> parseDocSuccessFile(File file) {
-		String fileName = file.getName().toLowerCase();
-
-		if (fileName.endsWith(".csv")) {
-			return parseCsv(file);
-		} else if (fileName.endsWith(".xls") || fileName.endsWith(".xlsx")) {
-			return parseExcel(file);
-		} else {
-			throw new IllegalArgumentException("Unsupported file format: " + fileName);
-		}
 	}
 }
