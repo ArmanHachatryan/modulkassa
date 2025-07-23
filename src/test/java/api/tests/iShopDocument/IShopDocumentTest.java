@@ -4,28 +4,26 @@ import api.base.UserAdminBaseAPITest;
 import io.qameta.allure.Description;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import ru.modulkassa.apiClient.AssociationApiClient;
 import ru.modulkassa.apiClient.IShopDocument;
 import ru.modulkassa.apiClient.KkmApiClient;
 import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.apiClient.V2DocApiClient;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentFiscalized;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentStatusReport;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocuments;
+import ru.modulkassa.apiDto.iShopDocument.InventPosition;
+import ru.modulkassa.apiDto.iShopDocument.MoneyPosition;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.IShopDocumentFixture;
+import ru.modulkassa.apiFixture.RetailPointFixture;
 import ru.modulkassa.common.constants.DocType;
 import ru.modulkassa.common.constants.KKM;
 import ru.modulkassa.common.constants.RetailPointType;
 import ru.modulkassa.common.constants.State;
 import ru.modulkassa.common.constants.VatTag;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentStatusReport;
-import ru.modulkassa.dto.iShopDocument.IShopDocuments;
-import ru.modulkassa.dto.iShopDocument.InventPosition;
-import ru.modulkassa.dto.iShopDocument.MoneyPosition;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.fixture.IShopDocumentFixture;
-import ru.modulkassa.fixture.RetailPointFixture;
 import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 
@@ -94,13 +92,13 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Попытка фискализации неподдерживаемого типа чека коррекции SALE_RETURN_CORRECTION на мгм 1.05")
+	@Description("Попытка фискализации неподдерживаемого типа чека коррекции SALE_RETURN_CORRECTION на ФФД 1.05")
 	public void unSupportedCheckCorrectionSaleReturnCorrectionTest() {
 		unSupportedCheckCorrectionTypeTest(DocType.SALE_RETURN_CORRECTION);
 	}
 
 	@Test
-	@Description("Попытка фискализации неподдерживаемого типа чека коррекции BUY_RETURN_CORRECTION на мгм 1.05")
+	@Description("Попытка фискализации неподдерживаемого типа чека коррекции BUY_RETURN_CORRECTION на ФФД 1.05")
 	public void unSupportedCheckCorrectionBuyReturnCorrectionTest() {
 		unSupportedCheckCorrectionTypeTest(DocType.BUY_RETURN_CORRECTION);
 	}
@@ -128,7 +126,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Проверка содержимого ofdReceipt после фискализации чека")
+	@Description("Проверка содержимого ofdReceipt после фискализации чека на ФФД1.05")
 	public void ofdReceiptLinkTest() {
 		String slotId = KkmApiClient.bindKkmToRetailPointAndGetSlotId(user, admin, retailPoint, KKM.FFD1_05);
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentCheque();
@@ -151,36 +149,36 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 				.isEqualTo(response.getDocSum());
 	}
 
-	@ParameterizedTest
+	@Test
 	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
-	@EnumSource(value = VatTag.class, names = {"TAG_1109", "TAG_1111"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase1(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentFail(0.10, 1.0, vatTag);
-	}
-
-	@ParameterizedTest
-	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
-	@EnumSource(value = VatTag.class, names = {"TAG_1110", "TAG_1112"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase2(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentFail(0.07, 1.0, vatTag);
-	}
-
-	@ParameterizedTest
-	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
-	@EnumSource(value = VatTag.class, names = {"TAG_1103", "TAG_1107"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase3(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentFail(0.05, 1.0, vatTag);
-	}
-
-	@ParameterizedTest
-	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
-	@EnumSource(value = VatTag.class, names = {"TAG_1102", "TAG_1106"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase4(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentFail(0.02, 1.0, vatTag);
+	public void calculatedVatTagCantBeLessThanOneCentTestCase1() {
+		calculatedVatTagCantBeLessThanOneCentFail(0.10, 1.0, VatTag.TAG_1109);
+		calculatedVatTagCantBeLessThanOneCentFail(0.10, 1.0, VatTag.TAG_1111);
 	}
 
 	@Test
 	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
+	public void calculatedVatTagCantBeLessThanOneCentTestCase2() {
+		calculatedVatTagCantBeLessThanOneCentFail(0.07, 1.0, VatTag.TAG_1110);
+		calculatedVatTagCantBeLessThanOneCentFail(0.07, 1.0, VatTag.TAG_1111);
+	}
+
+	@Test
+	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
+	public void calculatedVatTagCantBeLessThanOneCentTestCase3() {
+		calculatedVatTagCantBeLessThanOneCentFail(0.05, 1.0, VatTag.TAG_1103);
+		calculatedVatTagCantBeLessThanOneCentFail(0.05, 1.0, VatTag.TAG_1107);
+	}
+
+	@Test
+	@Description("Документ падает в ошибку если рассчитанный НДС меньше 1 копейки")
+	public void calculatedVatTagCantBeLessThanOneCentTestCase4() {
+		calculatedVatTagCantBeLessThanOneCentFail(0.02, 1.0, VatTag.TAG_1102);
+		calculatedVatTagCantBeLessThanOneCentFail(0.02, 1.0, VatTag.TAG_1106);
+	}
+
+	@Test
+	@Description("Документ падает в ошибку если рассчитанный НДС нескольких позиций меньше 1 копейки")
 	public void calculatedVatTagCantBeLessThanOneCentTestCase5() {
 		calculatedVatTagCantBeLessThanOneCentFail(0.03, 3.0, VatTag.TAG_1109);
 	}
@@ -210,18 +208,18 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		assertThat(response.getMessage()).isEqualTo(message);
 	}
 
-	@ParameterizedTest
+	@Test
 	@Description("Документ не падает в ошибку если рассчитанный НДС меньше 1 копейки, но цена товара равна нулю")
-	@EnumSource(value = VatTag.class, names = {"TAG_1102", "TAG_1112"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase6(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentSuccess(0.0, 1.0, vatTag);
+	public void calculatedVatTagCantBeLessThanOneCentTestCase6() {
+		calculatedVatTagCantBeLessThanOneCentSuccess(0.0, 1.0, VatTag.TAG_1102);
+		calculatedVatTagCantBeLessThanOneCentSuccess(0.0, 1.0, VatTag.TAG_1112);
 	}
 
-	@ParameterizedTest
+	@Test
 	@Description("Документ не падает в ошибку, если НДС равен нулю или не облагается")
-	@EnumSource(value = VatTag.class, names = {"TAG_1104", "TAG_1105"})
-	public void calculatedVatTagCantBeLessThanOneCentTestCase7(VatTag vatTag) {
-		calculatedVatTagCantBeLessThanOneCentSuccess(0.01, 1.0, vatTag);
+	public void calculatedVatTagCantBeLessThanOneCentTestCase7() {
+		calculatedVatTagCantBeLessThanOneCentSuccess(0.01, 1.0, VatTag.TAG_1104);
+		calculatedVatTagCantBeLessThanOneCentSuccess(0.01, 1.0, VatTag.TAG_1105);
 	}
 
 	private void calculatedVatTagCantBeLessThanOneCentSuccess(Double price, Double quantity, VatTag vatTag) {
@@ -240,6 +238,7 @@ public class IShopDocumentTest extends UserAdminBaseAPITest {
 		KkmApiClient.unblockSlotId(admin, slotId);
 		String statusCompleted = IShopDocument.getIShopDocumentStatusByRemoteId(association, document, State.COMPLETED)
 				.getStatus();
+
 		assertThat(statusCompleted).isEqualTo(State.COMPLETED.name());
 	}
 

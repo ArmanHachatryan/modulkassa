@@ -7,18 +7,18 @@ import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.AtolV5ApiClient;
 import ru.modulkassa.apiClient.KkmApiClient;
 import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.apiDto.atol.AtolDocument;
+import ru.modulkassa.apiDto.atol.AtolDocumentCreateResponse;
+import ru.modulkassa.apiDto.atol.AtolReport;
+import ru.modulkassa.apiDto.atol.AtolTokenCreateResponse;
+import ru.modulkassa.apiDto.atol.Payload;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.AtolDocumentFixture;
+import ru.modulkassa.apiFixture.RetailPointFixture;
 import ru.modulkassa.common.constants.AtolStatus;
 import ru.modulkassa.common.constants.DocType;
 import ru.modulkassa.common.constants.KKM;
 import ru.modulkassa.common.constants.RetailPointType;
-import ru.modulkassa.dto.atol.AtolDocument;
-import ru.modulkassa.dto.atol.AtolDocumentCreateResponse;
-import ru.modulkassa.dto.atol.AtolReport;
-import ru.modulkassa.dto.atol.AtolTokenCreateResponse;
-import ru.modulkassa.dto.atol.Payload;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.fixture.AtolDocumentFixture;
-import ru.modulkassa.fixture.RetailPointFixture;
 import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 
@@ -44,7 +44,7 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Успешное получение токена")
+	@Description("Проверка ответа после успешной отправки кредов для получение токена")
 	public void getTokenTest() {
 		assertThat(atolTokenCreateResponse.getError()).isNull();
 		assertThat(atolTokenCreateResponse.getToken()).isNotNull().isNotEmpty();
@@ -52,7 +52,7 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Успешная отправка чека")
+	@Description("Проверка ответа после успешной отправки чека на сервер")
 	public void createIShopDocumentTest() {
 		AtolDocument document = AtolDocumentFixture.getAtolChequeDocument();
 		String docType = FakerDataGenerator.generateChequeDocType().getAtolName();
@@ -65,25 +65,25 @@ public class AtolV5Test extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Приход' ")
+	@Description("Успешная фискализация чека 'sell' ")
 	public void fiscalIShopDocumentSellTest() {
 		fiscalIShopDocument(DocType.SALE, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Возврат прихода' ")
+	@Description("Успешная фискализация чека 'sell_refund' ")
 	public void fiscalIShopDocumentSellRefundTest() {
 		fiscalIShopDocument(DocType.RETURN, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Расход' ")
+	@Description("Успешная фискализация чека 'buy' ")
 	public void fiscalIShopDocumentBuyTest() {
 		fiscalIShopDocument(DocType.BUY, AtolDocumentFixture.getAtolChequeDocument());
 	}
 
 	@Test
-	@Description("Успешная фискализация чека 'Возврат расхода' ")
+	@Description("Успешная фискализация чека 'buy_refund' ")
 	public void fiscalIShopDocumentBuyRefundTest() {
 		fiscalIShopDocument(DocType.BUY_RETURN, AtolDocumentFixture.getAtolChequeDocument());
 	}

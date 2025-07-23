@@ -7,20 +7,20 @@ import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.AssociationApiClient;
 import ru.modulkassa.apiClient.IShopDocument;
 import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.iShopDocument.Error;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentBadResponse;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiDto.iShopDocument.InventPosition;
+import ru.modulkassa.apiDto.iShopDocument.MoneyPosition;
+import ru.modulkassa.apiDto.iShopDocument.SupplierInfo;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.AtolDocumentFixture;
+import ru.modulkassa.apiFixture.IShopDocumentFixture;
+import ru.modulkassa.apiFixture.RetailPointFixture;
 import ru.modulkassa.common.constants.DocType;
 import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.RetailPointType;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.iShopDocument.Error;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.dto.iShopDocument.InventPosition;
-import ru.modulkassa.dto.iShopDocument.MoneyPosition;
-import ru.modulkassa.dto.iShopDocument.SupplierInfo;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.fixture.AtolDocumentFixture;
-import ru.modulkassa.fixture.IShopDocumentFixture;
-import ru.modulkassa.fixture.RetailPointFixture;
 import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 
@@ -85,15 +85,15 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Нельзя создать простой чек и вместе с correctionInfo")
-	public void chequeWithCorrectionInfoTest() {
-		chequeWithCorrectionInfoTest(DocType.SALE);
-		chequeWithCorrectionInfoTest(DocType.BUY);
-		chequeWithCorrectionInfoTest(DocType.BUY_RETURN);
-		chequeWithCorrectionInfoTest(DocType.RETURN);
+	@Description("Нельзя создать простой чек и указать в теле данные для correctionInfo")
+	public void baseChequeCannotBeWithCorrectionInfoTest() {
+		baseChequeCannotBeWithCorrectionInfoTest(DocType.SALE);
+		baseChequeCannotBeWithCorrectionInfoTest(DocType.BUY);
+		baseChequeCannotBeWithCorrectionInfoTest(DocType.BUY_RETURN);
+		baseChequeCannotBeWithCorrectionInfoTest(DocType.RETURN);
 	}
 
-	private void chequeWithCorrectionInfoTest(DocType docType) {
+	private void baseChequeCannotBeWithCorrectionInfoTest(DocType docType) {
 		IShopDocumentRequest document = IShopDocumentFixture.getIShopDocumentChequeCorrection();
 		document.setDocType(docType.name());
 
@@ -109,7 +109,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, но не указав supplierInfo")
-	public void chequeWithAgentInfoButWithoutSupplerInfoTest() {
+	public void chequeCannotBeWithAgentInfoButWithoutSupplerInfoTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		document.getInventPositions().get(0).setAgentInfo(AtolDocumentFixture.getAgentInfo());
 		agentInfoAndSupplerInfoTest(document);
@@ -117,7 +117,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 
 	@Test
 	@Description("Нельзя создать чек указав supplierInfo, но не указав agentInfo")
-	public void chequeWithoutAgentInfoButWithSupplerInfoTest() {
+	public void chequeCannotBeWithoutAgentInfoButWithSupplerInfoTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		document.getInventPositions().get(0).setSupplierInfo(AtolDocumentFixture.getSupplierInfo());
 		agentInfoAndSupplerInfoTest(document);
@@ -139,7 +139,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить name")
-	public void chequeWithAgentInfoButSupplerInfoNameIsNullTest() {
+	public void chequeCannotBeWithAgentInfoButSupplerInfoNameIsNullTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		SupplierInfo supplierInfo = AtolDocumentFixture
@@ -153,7 +153,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo занулить inn")
-	public void chequeWithAgentInfoButSupplerInfoWithNullInnTest() {
+	public void chequeCannotBeWithAgentInfoButSupplerInfoWithNullInnTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		SupplierInfo supplierInfo = AtolDocumentFixture
@@ -180,7 +180,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 
 	@Test
 	@Description("Нельзя создать чек указав agentInfo, а в supplierInfo указать пустой inn и name")
-	public void chequeWithAgentInfoButSupplerInfoWithEmptyInnAndNameTest() {
+	public void chequeCannotBeWithAgentInfoButSupplerInfoWithEmptyInnAndNameTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		InventPosition documentInventPosition = document.getInventPositions().get(0);
 		documentInventPosition.setAgentInfo(AtolDocumentFixture.getAgentInfo());
@@ -204,7 +204,7 @@ public class V2DocValidationTest extends UserAdminBaseAPITest {
 	}
 
 	@Test
-	@Description("Сумма документа должна совпадать с суммой оплат")
+	@Description("Указанная сумму документа цена * количество не совпадает с рассчитанной суммой оплат")
 	public void amountsNotMatchTest() {
 		IShopDocumentRequest document = FakerDataGenerator.generateSomeIShopDocument();
 		MoneyPosition moneyPosition = document.getMoneyPositions().get(0);

@@ -2,16 +2,16 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.modulkassa.apiDto.kkm.KKMInfo;
+import ru.modulkassa.apiDto.kkm.PosUser;
+import ru.modulkassa.apiDto.retailPoint.PosLinkToken;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiFixture.KkmFixture;
+import ru.modulkassa.apiFixture.RetailPointFixture;
+import ru.modulkassa.apiService.KkmService;
+import ru.modulkassa.apiService.RetailPointService;
 import ru.modulkassa.common.constants.KKM;
-import ru.modulkassa.dto.kkm.KKMInfo;
-import ru.modulkassa.dto.kkm.PosUser;
-import ru.modulkassa.dto.retailPoint.PosLinkToken;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.fixture.KkmFixture;
-import ru.modulkassa.fixture.RetailPointFixture;
-import ru.modulkassa.service.KkmService;
-import ru.modulkassa.service.RetailPointService;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 

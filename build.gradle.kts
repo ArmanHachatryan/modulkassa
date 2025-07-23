@@ -20,6 +20,9 @@ dependencies {
     testImplementation("io.qameta.allure:allure-rest-assured:2.24.0")
     testImplementation("io.qameta.allure:allure-java-commons:2.24.0")
 
+    implementation("org.apache.poi:poi:5.2.3")
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
+    implementation("com.opencsv:opencsv:5.7.1")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.17.1")
     implementation("org.assertj:assertj-core:3.27.3")
     implementation("com.codeborne:selenide:7.0.4")
@@ -51,6 +54,10 @@ tasks.withType<JavaExec> {
 
 tasks.withType<Test> {
     systemProperty("file.encoding", "UTF-8")
+}
+
+tasks.clean {
+    delete("target")
 }
 
 allure {

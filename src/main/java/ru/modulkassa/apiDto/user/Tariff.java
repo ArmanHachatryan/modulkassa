@@ -1,0 +1,11 @@
+package ru.modulkassa.apiDto.user;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class Tariff {
+
+	private String name;
+}

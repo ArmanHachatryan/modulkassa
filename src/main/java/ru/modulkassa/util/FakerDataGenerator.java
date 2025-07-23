@@ -1,10 +1,13 @@
 package ru.modulkassa.util;
 
 import net.datafaker.Faker;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiFixture.IShopDocumentFixture;
 import ru.modulkassa.common.constants.AgentType;
 import ru.modulkassa.common.constants.ContragentRole;
 import ru.modulkassa.common.constants.ContragentStatus;
 import ru.modulkassa.common.constants.DocType;
+import ru.modulkassa.common.constants.FileExtension;
 import ru.modulkassa.common.constants.Measure;
 import ru.modulkassa.common.constants.PaymentMethod;
 import ru.modulkassa.common.constants.PaymentObject;
@@ -12,8 +15,6 @@ import ru.modulkassa.common.constants.PaymentType;
 import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.TaxMode;
 import ru.modulkassa.common.constants.VatTag;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.fixture.IShopDocumentFixture;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -224,10 +225,15 @@ public class FakerDataGenerator {
 		return regionStr + inspStr + "00" + reason;
 	}
 
-	public static String generateDateTime() {
+	public static String generateCurrentDateTime() {
 		LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 		return now.format(formatter);
+	}
+
+	public static String generateCurrentDate() {
+		String dateTime = generateCurrentDateTime();
+		return dateTime.split(" ")[0];
 	}
 
 	public static String generateSNOForAtol() {
@@ -278,6 +284,10 @@ public class FakerDataGenerator {
 
 	public static String generateContragentStatus() {
 		return generateEnumValue(ContragentStatus.class).getRuName();
+	}
+
+	public static FileExtension getRandomFileExtension() {
+		return generateEnumValue(FileExtension.class);
 	}
 
 }

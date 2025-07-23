@@ -9,21 +9,21 @@ import ru.modulkassa.apiClient.IShopDocument;
 import ru.modulkassa.apiClient.KkmApiClient;
 import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.apiClient.V2DocApiClient;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentCreateResponse;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentFiscalized;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentStatusReport;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocuments;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.IShopDocumentFixture;
+import ru.modulkassa.apiFixture.RetailPointFixture;
 import ru.modulkassa.common.constants.DocType;
 import ru.modulkassa.common.constants.FnState;
 import ru.modulkassa.common.constants.KKM;
 import ru.modulkassa.common.constants.Reason;
 import ru.modulkassa.common.constants.RetailPointType;
 import ru.modulkassa.common.constants.State;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentCreateResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentStatusReport;
-import ru.modulkassa.dto.iShopDocument.IShopDocuments;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.fixture.IShopDocumentFixture;
-import ru.modulkassa.fixture.RetailPointFixture;
 import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 
@@ -72,29 +72,29 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Успешная фискализация чека 'Приход' для Интернет-магазина")
 	public void iShopCheckSaleTest() {
-		iShopCheck(DocType.SALE, IShopDocumentFixture.getIShopDocumentCheque());
+		iShopChequeByDocumentId(DocType.SALE, IShopDocumentFixture.getIShopDocumentCheque());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Расход' для Интернет-магазина")
 	public void iShopCheckBuyTest() {
-		iShopCheck(DocType.BUY, IShopDocumentFixture.getIShopDocumentCheque());
+		iShopChequeByDocumentId(DocType.BUY, IShopDocumentFixture.getIShopDocumentCheque());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Возврат расхода' для Интернет-магазина")
 	public void iShopCheckBuyReturnTest() {
-		iShopCheck(DocType.BUY_RETURN, IShopDocumentFixture.getIShopDocumentCheque());
+		iShopChequeByDocumentId(DocType.BUY_RETURN, IShopDocumentFixture.getIShopDocumentCheque());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция расхода' для Интернет-магазина")
 	public void iShopCheckBuyCorrectionTest() {
-		iShopCheck(DocType.BUY_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+		iShopChequeByDocumentId(DocType.BUY_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
-	@Description("Получением отчета через /fn/v1/retail-point/:retailPointId/docs/:documentId")
-	private void iShopCheck(DocType docType, IShopDocumentRequest document) {
+	@Description("Получение отчета через /fn/v1/retail-point/:retailPointId/docs/:documentId")
+	private void iShopChequeByDocumentId(DocType docType, IShopDocumentRequest document) {
 		document.setDocType(docType.name());
 		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
 		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);
@@ -113,29 +113,29 @@ public class V2DocTest extends UserAdminBaseAPITest {
 	@Test
 	@Description("Успешная фискализация чека 'Возврат прихода' для Интернет-магазина")
 	public void iShopChequeReturnTest() {
-		iShopCheque(DocType.RETURN, IShopDocumentFixture.getIShopDocumentCheque());
+		iShopChequeByRemoteId(DocType.RETURN, IShopDocumentFixture.getIShopDocumentCheque());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция прихода' для Интернет-магазина")
 	public void iShopChequeSaleCorrectionTest() {
-		iShopCheque(DocType.SALE_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+		iShopChequeByRemoteId(DocType.SALE_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция возврата прихода' для Интернет-магазина")
 	public void iShopChequeSaleReturnCorrectionTest() {
-		iShopCheque(DocType.SALE_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+		iShopChequeByRemoteId(DocType.SALE_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
 	@Test
 	@Description("Успешная фискализация чека 'Коррекция возврата расхода' для Интернет-магазина")
 	public void iShopChequeBuyReturnCorrectionTest() {
-		iShopCheque(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
+		iShopChequeByRemoteId(DocType.BUY_RETURN_CORRECTION, IShopDocumentFixture.getIShopDocumentChequeCorrection());
 	}
 
-	@Description("Получением отчета через /fn/v1/doc/:remoteId/status")
-	private void iShopCheque(DocType docType, IShopDocumentRequest document) {
+	@Description("Получение отчета через /fn/v1/doc/:remoteId/status")
+	private void iShopChequeByRemoteId(DocType docType, IShopDocumentRequest document) {
 		document.setDocType(docType.name());
 		V2DocApiClient.createIShopDocumentByV2Doc(document, association);
 		KkmApiClient.unblockSlotId(admin, kkmSlotIdFn1_2);

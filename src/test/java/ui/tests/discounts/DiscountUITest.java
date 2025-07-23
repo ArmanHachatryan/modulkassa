@@ -6,9 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.RetailPointApiClient;
 import ru.modulkassa.common.constants.RetailPointType;
-import ru.modulkassa.dtoFront.discount.DiscountTableRowData;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.page.discount.DiscountPage;
+import ru.modulkassa.page.discount.dto.UIDiscountTableRowData;
 import ru.modulkassa.util.FakerDataGenerator;
 import ru.modulkassa.util.Helper;
 import ui.base.UserBaseUITest;
@@ -49,8 +49,8 @@ public class DiscountUITest extends UserBaseUITest {
 				.clickSaveButton()
 				.addNotifyIsDisplayed();
 
-		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
-		DiscountTableRowData discount = discounts.get(0);
+		List<UIDiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData discount = discounts.get(0);
 
 		assertThat(discount.getCode()).isNotNull();
 		assertThat(discount.getName()).isEqualTo(discountName);
@@ -71,9 +71,9 @@ public class DiscountUITest extends UserBaseUITest {
 					.waitFor();
 		}
 
-		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
-		DiscountTableRowData firstDiscount = discounts.get(0);
-		DiscountTableRowData secondDiscount = discounts.get(1);
+		List<UIDiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData firstDiscount = discounts.get(0);
+		UIDiscountTableRowData secondDiscount = discounts.get(1);
 
 		assertThat(firstDiscount.getCode()).isNotEqualTo(secondDiscount.getCode());
 		assertThat(discountPage.goToTable().getDiscountCounter(2))
@@ -93,8 +93,8 @@ public class DiscountUITest extends UserBaseUITest {
 				.clickSaveButton()
 				.addNotifyIsDisplayed();
 
-		List<DiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
-		DiscountTableRowData discountBefore = discountsBefore.get(0);
+		List<UIDiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData discountBefore = discountsBefore.get(0);
 
 		discountPage
 				.goToTable()
@@ -105,8 +105,8 @@ public class DiscountUITest extends UserBaseUITest {
 				.clickSaveButton()
 				.editNotifyIsDisplayed();
 
-		List<DiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
-		DiscountTableRowData discountNow = discountsNow.get(0);
+		List<UIDiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData discountNow = discountsNow.get(0);
 
 		assertThat(discountNow.getCode()).isEqualTo(discountBefore.getCode());
 		assertThat(discountNow.getName()).isEqualTo(discountName);
@@ -129,8 +129,8 @@ public class DiscountUITest extends UserBaseUITest {
 			}
 		});
 
-		List<DiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
-		DiscountTableRowData firstDiscountBefore = discountsBefore.get(0);
+		List<UIDiscountTableRowData> discountsBefore = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData firstDiscountBefore = discountsBefore.get(0);
 		discountPage
 				.goToTable()
 				.clickOnDiscount(firstDiscountBefore.getName())
@@ -139,8 +139,8 @@ public class DiscountUITest extends UserBaseUITest {
 				.clickAcceptDeleteButton()
 				.deleteNotifyIsDisplayed();
 
-		List<DiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
-		DiscountTableRowData firstDiscountNow = discountsNow.get(0);
+		List<UIDiscountTableRowData> discountsNow = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData firstDiscountNow = discountsNow.get(0);
 
 		assertThat(discountPage.goToTable().getDiscountCounter(1))
 				.isEqualTo(discountsNow.size() + " СКИДКА");
@@ -187,8 +187,8 @@ public class DiscountUITest extends UserBaseUITest {
 			}
 		});
 
-		List<DiscountTableRowData> discounts = discountPage.goToTable().parseTable();
-		DiscountTableRowData firstDiscountBeforeSearch = discounts.get(0);
+		List<UIDiscountTableRowData> discounts = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData firstDiscountBeforeSearch = discounts.get(0);
 
 		discountPage
 				.goToTable()
@@ -196,8 +196,8 @@ public class DiscountUITest extends UserBaseUITest {
 
 		discountPage.waitFor();
 
-		List<DiscountTableRowData> discountsAfterSearch = discountPage.goToTable().parseTable();
-		DiscountTableRowData searchedDiscount = discountsAfterSearch.get(0);
+		List<UIDiscountTableRowData> discountsAfterSearch = discountPage.goToTable().parseTable();
+		UIDiscountTableRowData searchedDiscount = discountsAfterSearch.get(0);
 
 		assertThat(discountsAfterSearch.size()).isEqualTo(1);
 		assertThat(searchedDiscount.getName()).isEqualTo(firstDiscountBeforeSearch.getName());

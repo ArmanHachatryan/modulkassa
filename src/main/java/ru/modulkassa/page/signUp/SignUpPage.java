@@ -3,7 +3,7 @@ package ru.modulkassa.page.signUp;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
 import org.openqa.selenium.By;
-import ru.modulkassa.dto.user.User;
+import ru.modulkassa.apiDto.user.User;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.util.JsonParser;
 
@@ -52,14 +52,13 @@ public class SignUpPage {
 		return this;
 	}
 
-
 	public SignUpPageUserPrivacyLayer clickAgreementLink() {
 		agreementLink.click();
 		return new SignUpPageUserPrivacyLayer();
 	}
 
 	public File downloadServiceAgreementFileAfterClickLink() {
-		return serviceAgreementLink.shouldBe().download();
+		return serviceAgreementLink.shouldBe(Condition.interactable).download();
 	}
 
 	public SignUpPage serviceAgreementTextRightAndDisplayed() {

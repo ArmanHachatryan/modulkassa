@@ -18,4 +18,9 @@ abstract public class DocumentPage extends MainNavigation {
 		$x(String.format(tab, "Создать чек")).click();
 		return new CreateChequePage();
 	}
+
+	public ReportPage clickTabReport() {
+		$x(String.format(tab, "Отчёты")).click();
+		return new ReportPage();
+	}
 }

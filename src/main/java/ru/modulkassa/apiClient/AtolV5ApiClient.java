@@ -3,14 +3,14 @@ package ru.modulkassa.apiClient;
 import lombok.SneakyThrows;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.modulkassa.apiDto.atol.AtolDocument;
+import ru.modulkassa.apiDto.atol.AtolDocumentCreateResponse;
+import ru.modulkassa.apiDto.atol.AtolReport;
+import ru.modulkassa.apiDto.atol.AtolTokenCreateResponse;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiService.AtolV5Service;
 import ru.modulkassa.common.constants.AtolStatus;
-import ru.modulkassa.dto.atol.AtolDocument;
-import ru.modulkassa.dto.atol.AtolDocumentCreateResponse;
-import ru.modulkassa.dto.atol.AtolReport;
-import ru.modulkassa.dto.atol.AtolTokenCreateResponse;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.AtolV5Service;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 

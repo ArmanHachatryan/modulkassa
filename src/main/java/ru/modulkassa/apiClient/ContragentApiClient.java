@@ -2,12 +2,12 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.modulkassa.apiDto.contragent.ContragentData;
+import ru.modulkassa.apiDto.contragent.Contragents;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiService.ContragentService;
 import ru.modulkassa.common.constants.HttpStatus;
-import ru.modulkassa.dto.contragent.ContragentData;
-import ru.modulkassa.dto.contragent.Contragents;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.ContragentService;
 
 public class ContragentApiClient {
 

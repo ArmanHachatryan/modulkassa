@@ -4,7 +4,7 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 import org.assertj.core.api.Assertions;
-import ru.modulkassa.dtoFront.discount.DiscountTableRowData;
+import ru.modulkassa.page.discount.dto.UIDiscountTableRowData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,10 +52,10 @@ public class DiscountPageTable {
 		return $x(String.format(column, row + SKIP_SEARCH_FIELD, 4)).shouldBe(Condition.visible).getText();
 	}
 
-	public List<DiscountTableRowData> parseTable() {
-		List<DiscountTableRowData> discounts = new ArrayList<>();
+	public List<UIDiscountTableRowData> parseTable() {
+		List<UIDiscountTableRowData> discounts = new ArrayList<>();
 		for (int i = 1; i < raws.size(); i++) {
-			DiscountTableRowData discount = DiscountTableRowData.builder()
+			UIDiscountTableRowData discount = UIDiscountTableRowData.builder()
 					.code(getCode(i))
 					.name(getName(i))
 					.size(getSize(i))

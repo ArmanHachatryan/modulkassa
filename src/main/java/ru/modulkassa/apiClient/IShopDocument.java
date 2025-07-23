@@ -3,17 +3,18 @@ package ru.modulkassa.apiClient;
 import lombok.SneakyThrows;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentBadResponse;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentFiscalized;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentStatusReport;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocuments;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiService.IShopDocumentService;
+import ru.modulkassa.apiService.V2DocService;
+import ru.modulkassa.common.constants.HttpStatus;
 import ru.modulkassa.common.constants.State;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentStatusReport;
-import ru.modulkassa.dto.iShopDocument.IShopDocuments;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.IShopDocumentService;
-import ru.modulkassa.service.V2DocService;
 
 import static ru.modulkassa.common.constants.HttpStatus.BAD_REQUEST;
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
@@ -86,5 +87,23 @@ public class IShopDocument {
 		return V2DocService
 				.createIShopDocumentByV2Doc(association, document, BAD_REQUEST)
 				.as(IShopDocumentBadResponse.class);
+	}
+
+	public static IShopDocuments getIShopDocuments(User user, RetailPoint retailPoint, State state) {
+		return IShopDocumentService.getIShopDocuments(user, retailPoint, 0, 50, state, HttpStatus.SUCCESS)
+				.as(IShopDocuments.class);
+	}
+
+	@SneakyThrows
+	public static Integer getIShopDocumentsAfterAllDocumentsNotBeQueued(User user, RetailPoint retailPoint) {
+		int times = 20;
+		int total_count = IShopDocument.getIShopDocuments(user, retailPoint, State.QUEUED).getTotal_count();
+		for (int i = 0; i <= times; i++) {
+			Thread.sleep(2000);
+			total_count = IShopDocument.getIShopDocuments(user, retailPoint, State.QUEUED).getTotal_count();
+			if (total_count == 0) break;
+			if (i == times) logger.info("State waiting time is over");
+		}
+		return total_count;
 	}
 }

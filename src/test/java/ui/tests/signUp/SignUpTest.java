@@ -6,9 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import ru.modulkassa.apiClient.UserApiClient;
+import ru.modulkassa.apiDto.user.User;
 import ru.modulkassa.database.MongoDatabaseService;
 import ru.modulkassa.database.entity.UserEntity;
-import ru.modulkassa.dto.user.User;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.page.settings.ProfileLayer;
 import ru.modulkassa.page.signUp.SignUpPage;
@@ -18,8 +18,8 @@ import java.io.File;
 import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static ru.modulkassa.fixture.UserFixture.getUser;
-import static ru.modulkassa.util.Helper.isFilesIdentical;
+import static ru.modulkassa.apiFixture.UserFixture.getUser;
+import static ru.modulkassa.fileService.FileService.isFilesIdentical;
 
 public class SignUpTest extends BaseUITest {
 

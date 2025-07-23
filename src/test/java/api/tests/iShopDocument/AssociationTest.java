@@ -5,13 +5,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.AssociationApiClient;
 import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.assotiation.AssociationStatusResponse;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.RetailPointFixture;
 import ru.modulkassa.common.constants.FnState;
 import ru.modulkassa.common.constants.RetailPointType;
 import ru.modulkassa.common.constants.TextMessage;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.assotiation.AssociationStatusResponse;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.fixture.RetailPointFixture;
 import ru.modulkassa.util.Helper;
 import ui.base.UserBaseUITest;
 
@@ -36,7 +36,7 @@ public class AssociationTest extends UserBaseUITest {
 	}
 
 	@Test
-	@Description("Проверка результата создания ассоциации для точки продаж")
+	@Description("Проверка ответа от сервера при создании ассоциации для точки продаж")
 	public void createAssociationForRetailPointTest() {
 		assertThat(association.getName()).isEqualTo(retailPoint.getName());
 		assertThat(association.getAddress()).isEqualTo(retailPoint.getAddress());
@@ -52,7 +52,7 @@ public class AssociationTest extends UserBaseUITest {
 	}
 
 	@Test
-	@Description("Получить успешный статус получения ассоциации")
+	@Description("Проверка получения успешного ответа от сервера при получении статуса ассоциации")
 	public void getAssociationSuccessStatusTest() {
 		AssociationStatusResponse response = AssociationApiClient.getAssociationStatus(association);
 

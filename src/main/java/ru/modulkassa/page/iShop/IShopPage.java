@@ -1,17 +1,17 @@
 package ru.modulkassa.page.iShop;
 
-import ru.modulkassa.apiClient.KkmApiClient;
-import ru.modulkassa.dto.user.User;
+import com.codeborne.selenide.SelenideElement;
 import ru.modulkassa.page.DocumentPage;
 
-public class IShopPage<T extends IShopPage> extends DocumentPage {
+import static com.codeborne.selenide.Selenide.$x;
+
+public class IShopPage extends DocumentPage {
+
+	private static final SelenideElement filterButton = $x("//a[text()='Фильтры']");
+	private static final SelenideElement queuedFilterButton = $x("//span[text()='В очереди']/preceding-sibling::i");
+	private static final SelenideElement counter = $x("//div[@class='table-caption__counter']");
 
 	public IShopPageTable goToTable() {
 		return new IShopPageTable();
-	}
-
-	public T unblockSlotId(User admin, String kkmSlotId) {
-		KkmApiClient.unblockSlotId(admin, kkmSlotId);
-		return (T) this;
 	}
 }
