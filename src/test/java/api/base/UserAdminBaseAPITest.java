@@ -4,8 +4,8 @@ import io.qameta.allure.Description;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import ru.modulkassa.apiClient.UserApiClient;
+import ru.modulkassa.apiDto.user.User;
 import ru.modulkassa.common.constants.Role;
-import ru.modulkassa.dto.user.User;
 
 abstract public class UserAdminBaseAPITest extends UserBaseAPITest {
 

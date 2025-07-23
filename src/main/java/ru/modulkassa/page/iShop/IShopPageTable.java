@@ -5,8 +5,8 @@ import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 import lombok.SneakyThrows;
 import ru.modulkassa.common.constants.State;
-import ru.modulkassa.dtoFront.iShopDocument.DocumentTableRowData;
 import ru.modulkassa.page.BasePage;
+import ru.modulkassa.page.iShop.dto.UIIShopTableRowData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,11 +52,11 @@ public class IShopPageTable extends BasePage<IShopPageTable> {
 	}
 
 	@SneakyThrows
-	public List<DocumentTableRowData> parseTable() {
-		List<DocumentTableRowData> documents = new ArrayList<>();
+	public List<UIIShopTableRowData> parseTable() {
+		List<UIIShopTableRowData> documents = new ArrayList<>();
 		int size = Integer.parseInt(getDocumentCounter()) + SKIP_SEARCH_FIELD;
 		for (int i = 1; i < size; i++) {
-			DocumentTableRowData document = DocumentTableRowData.builder()
+			UIIShopTableRowData document = UIIShopTableRowData.builder()
 					.createdDate(getDocumentDate(i))
 					.documentType(getDocumentType(i))
 					.documentNumber(getDocumentNumber(i))
@@ -70,9 +70,9 @@ public class IShopPageTable extends BasePage<IShopPageTable> {
 		return documents;
 	}
 
-	public DocumentTableRowData waitForStatus(int documentNumber, State state) {
-		List<DocumentTableRowData> documents = parseTable();
-		DocumentTableRowData document = documents.get(documentNumber);
+	public UIIShopTableRowData waitForDocumentStatusAndGetHim(int documentNumber, State state) {
+		List<UIIShopTableRowData> documents = parseTable();
+		UIIShopTableRowData document = documents.get(documentNumber);
 
 		for (int i = 0; i < 20; i++) {
 			waitFor();

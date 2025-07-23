@@ -2,16 +2,16 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiService.UserService;
 import ru.modulkassa.common.constants.Role;
 import ru.modulkassa.database.MongoDatabaseService;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.UserService;
 
+import static ru.modulkassa.apiFixture.UserFixture.getTariff;
+import static ru.modulkassa.apiFixture.UserFixture.getUser;
+import static ru.modulkassa.apiService.UserService.changeUserTariff;
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 import static ru.modulkassa.common.constants.TariffType.STANDART;
-import static ru.modulkassa.fixture.UserFixture.getTariff;
-import static ru.modulkassa.fixture.UserFixture.getUser;
-import static ru.modulkassa.service.UserService.changeUserTariff;
 
 public class UserApiClient {
 

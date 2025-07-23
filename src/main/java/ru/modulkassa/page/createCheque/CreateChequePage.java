@@ -11,6 +11,7 @@ public class CreateChequePage extends DocumentPage {
 
 	private final SelenideElement createChequeButton = $x("//button[text()='Создать чек']");
 	private final SelenideElement successNotification = $x("//div[text()='Чек создан']");
+	private final SelenideElement importButton = $x("//button[text()='Импортировать']");
 
 	public CreateChequePageAddLayer clickCreateChequeButton() {
 		createChequeButton.click();
@@ -21,5 +22,10 @@ public class CreateChequePage extends DocumentPage {
 		Boolean result = successNotification.shouldBe(Condition.visible).isDisplayed();
 		Assertions.assertThat(result).isTrue();
 		return this;
+	}
+
+	public CreateChequePageImportLayer clickImportButton() {
+		importButton.shouldBe(Condition.interactable).click();
+		return new CreateChequePageImportLayer();
 	}
 }

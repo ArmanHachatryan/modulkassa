@@ -4,8 +4,8 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
 import org.assertj.core.api.SoftAssertions;
 import ru.modulkassa.common.constants.ContragentRole;
-import ru.modulkassa.dtoFront.contragent.ContragentFormData;
 import ru.modulkassa.page.BasePage;
+import ru.modulkassa.page.contragent.dto.UIContragentFormData;
 
 import java.util.Arrays;
 import java.util.List;
@@ -105,7 +105,7 @@ public class ContragentPageAddLayer extends BasePage<ContragentPageAddLayer> {
 		return this;
 	}
 
-	public ContragentPageAddLayer fillForm(ContragentFormData contragentFormData) {
+	public ContragentPageAddLayer fillForm(UIContragentFormData contragentFormData) {
 		chooseContragentRole(contragentFormData.getRole());
 		inputNameField(contragentFormData.getName());
 		inputPasswordField(contragentFormData.getPassword());

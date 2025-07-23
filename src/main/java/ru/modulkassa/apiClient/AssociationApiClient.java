@@ -2,11 +2,11 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.assotiation.AssociationStatusResponse;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dto.user.User;
-import ru.modulkassa.service.AssociationService;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.assotiation.AssociationStatusResponse;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiDto.user.User;
+import ru.modulkassa.apiService.AssociationService;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 

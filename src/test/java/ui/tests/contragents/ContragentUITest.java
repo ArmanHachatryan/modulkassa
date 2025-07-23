@@ -5,16 +5,16 @@ import io.qameta.allure.Description;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.modulkassa.apiClient.RetailPointApiClient;
+import ru.modulkassa.apiDto.retailPoint.RetailPoint;
+import ru.modulkassa.apiFixture.ContragentFixture;
 import ru.modulkassa.common.constants.ContragentRole;
 import ru.modulkassa.common.constants.ContragentStatus;
 import ru.modulkassa.common.constants.RetailPointType;
-import ru.modulkassa.dto.retailPoint.RetailPoint;
-import ru.modulkassa.dtoFront.contragent.ContragentFormData;
-import ru.modulkassa.dtoFront.contragent.ContragentTableRowData;
-import ru.modulkassa.fixture.ContragentFixture;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.page.contragent.ContragentPage;
 import ru.modulkassa.page.contragent.ContragentPageAddLayer;
+import ru.modulkassa.page.contragent.dto.UIContragentFormData;
+import ru.modulkassa.page.contragent.dto.UIContragentTableRowData;
 import ru.modulkassa.util.FakerDataGenerator;
 import ui.base.UserBaseUITest;
 
@@ -49,7 +49,7 @@ public class ContragentUITest extends UserBaseUITest {
 				.switchToggle()
 				.getContragentCounter(expectedContragentCount);
 
-		List<ContragentTableRowData> contragents = contragentPage.goToTable().parseTable();
+		List<UIContragentTableRowData> contragents = contragentPage.goToTable().parseTable();
 		contragents.forEach(
 				x -> assertThat(x.getRole()).contains(ContragentRole.CASHIER.getRuName())
 		);
@@ -81,8 +81,8 @@ public class ContragentUITest extends UserBaseUITest {
 					.clickAcceptDeleteButton();
 		});
 
-		ContragentFormData expectedContragentFormData = ContragentFixture.generateFormData();
-		ContragentTableRowData expectedContragentTableRowData = ContragentTableRowData.builder()
+		UIContragentFormData expectedContragentFormData = ContragentFixture.generateFormData();
+		UIContragentTableRowData expectedContragentTableRowData = UIContragentTableRowData.builder()
 				.name(expectedContragentFormData.getName())
 				.role(expectedContragentFormData.getRole())
 				.status(expectedContragentFormData.getStatus())
@@ -92,16 +92,16 @@ public class ContragentUITest extends UserBaseUITest {
 				.clickAddContragentButton()
 				.clickCloseButtonOnJoyRide()
 				.fillForm(expectedContragentFormData)
-				.chooseContragentRole(ContragentRole.EMPLOYEE) // нужен так как есть баг что 3-я роль не нажимается сразу
+				.chooseContragentRole(ContragentRole.EMPLOYEE) //нужен для обхода дефекта MK-14979 (после решения бага просто удалить)
 				.checkAddLayerText()
 				.clickSaveButton()
 				.addContragentNotifyIsDisplayed();
 
 		String actualCounterText = contragentPage.goToTable().getContragentCounter(1);
-		List<ContragentTableRowData> contragentTableData = contragentPage.goToTable().parseTable();
-		ContragentTableRowData contragentTableRowData = contragentTableData.get(0);
+		List<UIContragentTableRowData> contragentTableData = contragentPage.goToTable().parseTable();
+		UIContragentTableRowData contragentTableRowData = contragentTableData.get(0);
 
-		ContragentFormData contragentFormData = contragentPage
+		UIContragentFormData contragentFormData = contragentPage
 				.goToTable()
 				.clickOnContragent(contragentTableRowData.getName())
 				.parseForm();
@@ -115,7 +115,7 @@ public class ContragentUITest extends UserBaseUITest {
 	@Test
 	@Description("Редактирование контрагента Администратор после создания точки продаж с типом BLANK")
 	public void editContragentTest() {
-		ContragentFormData expectedContragentFormData = ContragentFormData.builder()
+		UIContragentFormData expectedContragentFormData = UIContragentFormData.builder()
 				.role(ContragentFixture.generateListRoles(ContragentRole.EMPLOYEE, ContragentRole.ADMINISTRATOR))
 				.name(FakerDataGenerator.generateUserFullName())
 				.password(FakerDataGenerator.generateContragentPassword())
@@ -124,7 +124,7 @@ public class ContragentUITest extends UserBaseUITest {
 				.inn(FakerDataGenerator.generateIndividualInn())
 				.build();
 
-		ContragentFormData contragentFormDataBeforeEdit = contragentPage
+		UIContragentFormData contragentFormDataBeforeEdit = contragentPage
 				.goToTable()
 				.clickOnContragent(ContragentRole.ADMINISTRATOR.getRuName())
 				.parseForm();
@@ -139,7 +139,7 @@ public class ContragentUITest extends UserBaseUITest {
 				.inputINNField(expectedContragentFormData.getInn())
 				.clickSaveButton();
 
-		ContragentFormData contragentFormDataAfterEdit = contragentPage
+		UIContragentFormData contragentFormDataAfterEdit = contragentPage
 				.goToTable()
 				.waitFor()
 				.clickOnContragent(expectedContragentFormData.getName())
@@ -155,7 +155,7 @@ public class ContragentUITest extends UserBaseUITest {
 		String name = FakerDataGenerator.generateUserFullName();
 		String status = ContragentStatus.INACTIVE.getRuName();
 
-		List<ContragentTableRowData> contragentTableData = contragentPage
+		List<UIContragentTableRowData> contragentTableData = contragentPage
 				.clickAddContragentButton()
 				.clickCloseButtonOnJoyRide()
 				.inputNameField(name)
@@ -166,7 +166,7 @@ public class ContragentUITest extends UserBaseUITest {
 				.waitFor()
 				.parseTable();
 
-		ContragentTableRowData contragentTableRowData = contragentTableData.get(0);
+		UIContragentTableRowData contragentTableRowData = contragentTableData.get(0);
 
 		assertThat(contragentTableData.size()).isEqualTo(1);
 		assertThat(contragentTableRowData.getName()).isEqualTo(name);

@@ -4,8 +4,8 @@ import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.SelenideElement;
 import org.assertj.core.api.Assertions;
-import ru.modulkassa.dtoFront.contragent.ContragentTableRowData;
 import ru.modulkassa.page.BasePage;
+import ru.modulkassa.page.contragent.dto.UIContragentTableRowData;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -73,10 +73,10 @@ public class ContragentPageTable extends BasePage<ContragentPageTable> {
 		return new ContragentPageDeleteLayer();
 	}
 
-	public List<ContragentTableRowData> parseTable() {
-		List<ContragentTableRowData> contragents = new ArrayList<>();
+	public List<UIContragentTableRowData> parseTable() {
+		List<UIContragentTableRowData> contragents = new ArrayList<>();
 		for (int i = 1; i < raws.size(); i++) {
-			ContragentTableRowData contragent = ContragentTableRowData
+			UIContragentTableRowData contragent = UIContragentTableRowData
 					.builder()
 					.name(getName(i))
 					.status(getStatus(i))

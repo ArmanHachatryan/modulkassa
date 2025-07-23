@@ -3,13 +3,13 @@ package ui.tests.signUp;
 import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Description;
 import org.junit.jupiter.api.Test;
-import ru.modulkassa.dto.user.User;
+import ru.modulkassa.apiDto.user.User;
 import ru.modulkassa.page.SignInPage;
 import ru.modulkassa.page.signUp.SignUpPage;
 import ui.base.BaseUITest;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static ru.modulkassa.fixture.UserFixture.getUser;
+import static ru.modulkassa.apiFixture.UserFixture.getUser;
 
 public class SignUpValidationTest extends BaseUITest {
 

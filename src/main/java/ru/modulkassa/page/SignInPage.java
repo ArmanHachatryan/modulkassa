@@ -5,6 +5,8 @@ import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
 import ru.modulkassa.page.signUp.SignUpPage;
 
+import java.io.File;
+
 import static com.codeborne.selenide.Selenide.$x;
 import static ru.modulkassa.common.Environment.BASE_URL;
 
@@ -14,6 +16,7 @@ public class SignInPage extends BasePage<SignInPage> {
 	private static final SelenideElement submitButton = $x("//button[@type='submit']");
 	private static final SelenideElement registrationButton = $x("//a[text()='Зарегистрироваться']");
 	private static final String signInPageUrl = BASE_URL + "/signin";
+	private static final SelenideElement serviceAgreementLink = $x("//a[text()='Правилами оказания услуг']");
 
 	public SignInPage openPage() {
 		Selenide.open(signInPageUrl);
@@ -45,5 +48,9 @@ public class SignInPage extends BasePage<SignInPage> {
 	public SignUpPage clickRegistrationButton() {
 		registrationButton.shouldBe(Condition.interactable).click();
 		return new SignUpPage();
+	}
+
+	public File downloadServiceAgreementFileAfterClickLink() {
+		return serviceAgreementLink.shouldBe().download();
 	}
 }

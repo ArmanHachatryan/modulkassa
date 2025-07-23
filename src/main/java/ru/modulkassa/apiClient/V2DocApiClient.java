@@ -2,11 +2,11 @@ package ru.modulkassa.apiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.modulkassa.dto.assotiation.Association;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentCreateResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.fixture.IShopDocumentFixture;
-import ru.modulkassa.service.V2DocService;
+import ru.modulkassa.apiDto.assotiation.Association;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentCreateResponse;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiFixture.IShopDocumentFixture;
+import ru.modulkassa.apiService.V2DocService;
 
 import static ru.modulkassa.common.constants.HttpStatus.SUCCESS;
 

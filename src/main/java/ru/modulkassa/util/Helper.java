@@ -1,22 +1,18 @@
 package ru.modulkassa.util;
 
 import org.assertj.core.api.Assertions;
+import ru.modulkassa.apiDto.iShopDocument.FiscalInfo;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentBadResponse;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentFiscalized;
+import ru.modulkassa.apiDto.iShopDocument.IShopDocumentRequest;
+import ru.modulkassa.apiDto.iShopDocument.InventPosition;
+import ru.modulkassa.apiDto.iShopDocument.Status;
 import ru.modulkassa.common.constants.HttpStatus;
 import ru.modulkassa.common.constants.KKM;
 import ru.modulkassa.common.constants.TextMessage;
-import ru.modulkassa.dto.iShopDocument.FiscalInfo;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentBadResponse;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentFiscalized;
-import ru.modulkassa.dto.iShopDocument.IShopDocumentRequest;
-import ru.modulkassa.dto.iShopDocument.InventPosition;
-import ru.modulkassa.dto.iShopDocument.Status;
 
-import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -73,7 +69,6 @@ public class Helper {
 		Assertions.assertThat(Helper.isValidTimestampFormat(actualStatus.getTimeStatusChanged()))
 				.as(TextMessage.TIMESTAMP_PATTERN + actualStatus.getTimeStatusChanged())
 				.isTrue();
-
 	}
 
 	public static void iShopDocumentPaymentsAsserts(IShopDocumentFiscalized actual, IShopDocumentRequest expected) {
@@ -115,25 +110,21 @@ public class Helper {
 		return timestamp.matches("^\\d{2}\\.\\d{2}\\.\\d{4} \\d{2}:\\d{2}:\\d{2}$");
 	}
 
+	//убирает нули в строке из дробной части числа 50.00 -> 50
 	public static String formatSmart(String value) {
 		return new BigDecimal(value)
 				.stripTrailingZeros()
 				.toPlainString();
 	}
 
-	public static boolean isFilesIdentical(File file1, File file2) throws IOException {
-		byte[] bytes1 = Files.readAllBytes(file1.toPath());
-		byte[] bytes2 = Files.readAllBytes(file2.toPath());
-		return Arrays.equals(bytes1, bytes2);
-	}
-
+	//из ссылка ofdReceipt выделить значение по параметру
 	public static String extractParam(String url, String param) {
 		Pattern pattern = Pattern.compile(param + "=([^&]+)");
 		Matcher matcher = pattern.matcher(url);
 
 		if (matcher.find()) {
-			return matcher.group(1); // Возвращаем значение param
+			return matcher.group(1);
 		}
-		return null; // Если параметр не найден
+		return null;
 	}
 }
